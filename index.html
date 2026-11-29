@@ -1,0 +1,1898 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SFE GC ISET RADES — Gestion des Stages de Fin d'Études</title>
+<meta name="description" content="Plateforme de gestion des stages de fin d'études — Licence Génie Civil — Promotion 2026-2027 — Conçue par M. CHAKHARI">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0f2a44; --navy-2:#173b5e; --ink:#1b2430; --muted:#5d6876; --line:#dfe3e8;
+  --bg:#f3f1ec; --card:#ffffff; --accent:#e8772e; --accent-2:#c95f1a; --ok:#1f8a5b; --ok-bg:#e6f5ee;
+  --err:#b42318; --err-bg:#fdecea; --warn-bg:#fff6e5; --radius:14px;
+  --shadow:0 1px 2px rgba(15,42,68,.06),0 6px 24px rgba(15,42,68,.07);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Source Sans 3",system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:16px;line-height:1.5}
+h1,h2,h3,h4{font-family:Archivo,system-ui,sans-serif;line-height:1.2;margin:0 0 .5em;color:var(--navy)}
+a{color:var(--navy-2)}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+
+/* ---------- En-tête ---------- */
+header.top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:30;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.top-row{display:flex;align-items:center;gap:16px;padding:12px 0}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff;margin-right:auto}
+.brand svg{flex:none}
+.brand b{font-family:Archivo;font-weight:800;font-size:20px;letter-spacing:.5px;display:block}
+.brand small{font-size:12.5px;opacity:.8;display:block}
+.session{display:none;align-items:center;gap:10px;font-size:14px;background:rgba(255,255,255,.1);padding:6px 8px 6px 12px;border-radius:999px}
+.session.on{display:flex}
+.session button{background:#fff;color:var(--navy);border:0;border-radius:999px;padding:4px 12px;font-weight:700;font-size:13px}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{background:transparent;border:0;color:#cfd9e4;padding:12px 16px 14px;font-weight:700;font-size:15px;border-bottom:3px solid transparent;white-space:nowrap;display:flex;align-items:center;gap:7px}
+nav.tabs button:hover{color:#fff}
+nav.tabs button.active{color:#fff;border-bottom-color:var(--accent)}
+nav.tabs button[hidden]{display:none}
+nav.tabs .lock{opacity:.7;font-size:12px}
+
+.demo{background:var(--warn-bg);border-bottom:1px solid #f0d9a8;color:#7a4b00;font-size:14px;padding:8px 0}
+.demo code{background:#fff;padding:1px 6px;border-radius:5px;border:1px solid #f0d9a8}
+
+main{padding:28px 0 60px}
+section.tab{display:none;animation:fade .25s ease}
+section.tab.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;margin-bottom:22px}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.card-h h2,.card-h h3{margin:0}
+.pill{display:inline-block;background:#eef2f6;color:var(--navy);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
+.muted{color:var(--muted)}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:900px){.g3,.g4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.g2,.g3,.g4{grid-template-columns:1fr}}
+
+/* ---------- Accueil ---------- */
+.hero{background:linear-gradient(120deg,var(--navy) 0%,var(--navy-2) 60%,#21507c 100%);color:#fff;border-radius:18px;padding:40px 36px;position:relative;overflow:hidden;margin-bottom:22px}
+.hero h1{color:#fff;font-size:clamp(28px,4vw,42px);margin-bottom:10px}
+.hero p{max-width:720px;font-size:18px;opacity:.92;margin:0 0 20px}
+.hero .grid-bg{position:absolute;inset:0;opacity:.09;background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);background-size:28px 28px;pointer-events:none}
+.hero .tag{display:inline-block;background:var(--accent);color:#fff;font-weight:700;border-radius:6px;padding:3px 10px;font-size:13px;margin-bottom:14px;letter-spacing:.4px}
+.hero .ctas{display:flex;gap:10px;flex-wrap:wrap;position:relative}
+.feat{border:1px solid var(--line);border-radius:12px;padding:18px;background:#fff}
+.feat .ic{width:40px;height:40px;border-radius:10px;background:#fdf0e6;color:var(--accent-2);display:grid;place-items:center;font-size:20px;margin-bottom:10px}
+.feat h4{margin-bottom:4px;font-size:16px}
+.feat p{margin:0;color:var(--muted);font-size:15px}
+.steps{counter-reset:s;display:grid;gap:12px;grid-template-columns:repeat(5,1fr)}
+@media(max-width:900px){.steps{grid-template-columns:1fr}}
+.step{position:relative;background:#f8f9fb;border-radius:12px;padding:16px 14px 14px;border-top:4px solid var(--accent)}
+.step::before{counter-increment:s;content:counter(s);font-family:Archivo;font-weight:800;font-size:26px;color:var(--accent);display:block;line-height:1;margin-bottom:6px}
+.step b{display:block;color:var(--navy);margin-bottom:2px}
+.step span{font-size:14.5px;color:var(--muted)}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+.kpi b{font-family:Archivo;font-size:32px;color:var(--navy);display:block;line-height:1.1}
+.kpi span{color:var(--muted);font-size:14px}
+.bars{display:grid;gap:9px}
+.bar{display:grid;grid-template-columns:minmax(150px,290px) 1fr 52px;gap:12px;align-items:center;font-size:14.5px}
+.bar .t{height:14px;background:#eef1f4;border-radius:7px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:linear-gradient(90deg,var(--navy-2),var(--accent));border-radius:7px;transition:width .6s}
+.bar em{font-style:normal;font-weight:700;text-align:right}
+@media(max-width:620px){.bar{grid-template-columns:1fr 52px}.bar .t{grid-column:1/-1;grid-row:2}}
+.author{display:flex;gap:22px;align-items:center}
+.avatar{flex:none;width:96px;height:96px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-family:Archivo;font-weight:800;font-size:34px;border:4px solid var(--accent)}
+@media(max-width:620px){.author{flex-direction:column;text-align:center}}
+
+/* ---------- Formulaires ---------- */
+fieldset{border:1px solid var(--line);border-radius:12px;padding:18px 18px 8px;margin:0 0 18px}
+legend{font-family:Archivo;font-weight:700;color:var(--navy);padding:0 8px;font-size:16px}
+.field{margin-bottom:12px}
+.field label{display:block;font-weight:600;font-size:14.5px;margin-bottom:4px}
+.field label .req{color:var(--accent-2)}
+input[type=text],input[type=tel],input[type=email],input[type=password],input[type=search],textarea,select{width:100%;padding:10px 12px;border:1px solid #c9d0d8;border-radius:9px;font:inherit;background:#fff;color:var(--ink)}
+textarea{resize:vertical;min-height:64px}
+input:focus,textarea:focus,select:focus{outline:2px solid rgba(232,119,46,.35);border-color:var(--accent)}
+input[readonly]{background:#f1f3f5;color:#555}
+.seg{display:inline-flex;background:#eef2f6;border-radius:10px;padding:4px;gap:4px;margin-bottom:14px}
+.seg label{padding:8px 18px;border-radius:8px;font-weight:700;cursor:pointer;color:var(--muted)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.note{background:#eef5fb;border-left:4px solid var(--navy-2);padding:10px 12px;border-radius:6px;font-size:14.5px;margin:0 0 14px}
+.types{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:10px}
+@media(max-width:620px){.types{grid-template-columns:1fr}}
+.types label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:#fff;font-size:15px}
+.types label:has(input:checked){border-color:var(--accent);background:#fff7f1}
+.types input{margin-top:3px;accent-color:var(--accent);width:17px;height:17px}
+.drop{border:2px dashed #c3ccd6;border-radius:12px;padding:22px;text-align:center;background:#fafbfc;cursor:pointer;transition:.2s;margin-bottom:12px}
+.drop:hover,.drop.over{border-color:var(--accent);background:#fff7f1}
+.drop input{display:none}
+.drop .fname{font-weight:700;color:var(--ok);margin-top:6px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:10px;padding:11px 18px;font-weight:700;font-size:15px;background:var(--navy);color:#fff;text-decoration:none}
+.btn:hover{background:var(--navy-2)}
+.btn.accent{background:var(--accent)} .btn.accent:hover{background:var(--accent-2)}
+.btn.ghost{background:#fff;color:var(--navy);border:1px solid #c9d0d8} .btn.ghost:hover{background:#f3f5f7}
+.btn.light{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.btn.sm{padding:6px 11px;font-size:13.5px;border-radius:8px}
+.btn.danger{background:#fff;color:var(--err);border:1px solid #f1c2bd} .btn.danger:hover{background:var(--err-bg)}
+.btn.big{padding:15px 28px;font-size:17px}
+.btn[disabled]{opacity:.6;cursor:wait}
+.validate-row{display:flex;justify-content:center;padding:8px 0 4px}
+.spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.err-box{background:var(--err-bg);color:var(--err);border-radius:9px;padding:10px 12px;margin-bottom:12px;font-weight:600;display:none}
+.err-box.on{display:block}
+
+/* ---------- Portail d'accès ---------- */
+.gate{max-width:460px;margin:30px auto;text-align:center}
+.gate .ic{width:64px;height:64px;border-radius:16px;background:var(--navy);color:#fff;display:grid;place-items:center;margin:0 auto 14px;font-size:28px}
+.gate form{display:flex;gap:8px;margin-top:16px}
+.gate input{flex:1}
+
+/* ---------- Tableaux ---------- */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;background:#fff}
+th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid #edf0f3}
+th{background:#f5f7f9;color:var(--navy);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap;position:sticky;top:0}
+tr:hover td{background:#fbfcfd}
+td small{color:var(--muted);display:block;line-height:1.35}
+td .chip{display:inline-block;background:#fdf0e6;color:#8a4210;border-radius:6px;padding:1px 7px;font-size:12.5px;margin:0 3px 3px 0;white-space:nowrap}
+td.nowrap{white-space:nowrap}
+.empty{padding:26px;text-align:center;color:var(--muted)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.toolbar input[type=search]{max-width:280px}
+.ok-badge{display:inline-flex;align-items:center;gap:4px;color:var(--ok);font-weight:700;font-size:13px}
+.no-badge{color:#9a6700;font-weight:700;font-size:13px}
+select.assign{min-width:230px}
+select.assign.changed{border-color:var(--accent);background:#fff7f1}
+.switch{display:inline-flex;align-items:center;gap:8px;font-size:14.5px;cursor:pointer}
+.switch input{accent-color:var(--accent);width:17px;height:17px}
+
+/* ---------- Modale & toast ---------- */
+.modal-bg{position:fixed;inset:0;background:rgba(15,25,40,.55);display:none;align-items:flex-start;justify-content:center;z-index:100;padding:40px 16px;overflow-y:auto}
+.modal-bg.on{display:flex}
+.modal{background:#fff;border-radius:16px;max-width:820px;width:100%;padding:26px;box-shadow:0 20px 60px rgba(0,0,0,.3);position:relative}
+.modal .x{position:absolute;top:12px;right:14px;background:none;border:0;font-size:26px;color:var(--muted);line-height:1}
+.success{text-align:center}
+.success .check{width:76px;height:76px;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:grid;place-items:center;margin:0 auto 14px}
+.recap-list{text-align:left;background:#f8f9fb;border-radius:10px;padding:12px 16px;margin:14px 0;font-size:14.5px}
+.recap-list div{padding:3px 0;border-bottom:1px dashed #e3e7eb}
+.recap-list div:last-child{border:0}
+.recap-list b{color:var(--navy)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--navy);color:#fff;padding:12px 20px;border-radius:10px;font-weight:600;z-index:120;transition:.3s;max-width:90vw}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.toast.err{background:var(--err)}
+footer{text-align:center;color:var(--muted);font-size:14px;padding:20px 0 30px}
+
+/* ---------- Accès visiteur ---------- */
+.visitor-bg{position:fixed;inset:0;z-index:200;background:linear-gradient(135deg,rgba(15,42,68,.97),rgba(23,59,94,.97));display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+.visitor-bg[hidden]{display:none}
+.visitor{background:#fff;border-radius:18px;max-width:480px;width:100%;padding:30px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.visitor .logo{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.visitor .logo b{font-family:Archivo;font-weight:800;font-size:22px;color:var(--navy)}
+.visitor .profils{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.visitor .profils label{border:1px solid var(--line);border-radius:10px;padding:10px 6px;text-align:center;cursor:pointer;font-weight:700;font-size:14.5px;color:var(--muted)}
+.visitor .profils input{position:absolute;opacity:0;pointer-events:none}
+.visitor .profils label:has(input:checked){border-color:var(--accent);background:#fff7f1;color:var(--navy)}
+
+/* ---------- Filtres par type ---------- */
+.type-filter{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.type-filter button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:13.5px;font-weight:600;color:var(--muted)}
+.type-filter button b{color:var(--navy);margin-left:4px}
+.type-filter button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.type-filter button.on b{color:#ffd3b3}
+tr.group td{background:#fdf0e6;color:#8a4210;font-weight:700;font-family:Archivo;font-size:14px}
+.letter-btns{display:flex;flex-direction:column;gap:5px;min-width:118px}
+.letter-btns .btn{justify-content:center}
+.cfg textarea{min-height:76px}
+.stat-split{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:900px){.stat-split{grid-template-columns:1fr}}
+.names{display:flex;flex-wrap:wrap;gap:6px}
+.names span{background:#f1f3f5;border-radius:6px;padding:2px 8px;font-size:13.5px}
+.donut{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;flex:none}
+.donut div{width:84px;height:84px;border-radius:50%;background:#fff;display:grid;place-items:center;font-family:Archivo;font-weight:800;font-size:22px;color:var(--navy)}
+
+/* ---------- Impression du récapitulatif ---------- */
+.print-head{display:none}
+@media print{
+  body.print-recap *{visibility:hidden}
+  body.print-recap #recapCard, body.print-recap #recapCard *{visibility:visible}
+  body.print-recap #recapCard{position:absolute;left:0;top:0;width:100%;box-shadow:none;padding:0}
+  body.print-recap #recapCard .no-print{display:none}
+  body.print-recap .print-head{display:block}
+  th{position:static}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="top-row">
+      <a class="brand" href="#" data-go="accueil" aria-label="SFE GC ISET RADES — Accueil">
+        <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+          <rect width="44" height="44" rx="10" fill="#e8772e"/>
+          <path d="M6 30 L22 12 L38 30" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M6 30 H38 M12 30 V36 M22 30 V36 M32 30 V36 M14 21.5 L22 30 L30 21.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <span><b>SFE GC ISET RADES</b><small>Stages de fin d'études · Licence Génie Civil · Promotion <span class="promo"></span></small></span>
+      </a>
+      <div class="session" id="session"><span id="sessionLbl"></span><button id="logoutBtn" type="button">Se déconnecter</button></div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button data-tab="accueil" class="active" role="tab">🏠 Accueil</button>
+      <button data-tab="etudiant" role="tab">🎓 Réservé aux étudiants <span class="lock">🔒</span></button>
+      <button data-tab="enseignant" role="tab">👨‍🏫 Réservé aux enseignants <span class="lock">🔒</span></button>
+      <button data-tab="comite" role="tab">🏛️ Comité des SFE <span class="lock">🔒</span></button>
+      <button data-tab="affectation" role="tab">🔗 Affectation SFE <span class="lock">🔒</span></button>
+      <button data-tab="admin" role="tab">⚙️ Admin <span class="lock">🔒</span></button>
+    </nav>
+  </div>
+</header>
+
+<div class="demo" id="demoBanner" hidden>
+  <div class="wrap">⚠️ <b>Mode démonstration</b> : la plateforme n'est pas encore reliée au serveur (API_URL vide). Les données restent dans ce navigateur.
+  Accès de test : étudiants CIN <code>10000001</code> à <code>10000006</code> · enseignants CIN <code>20000001</code> à <code>20000003</code> · comité <code>COMITE-SFE-2627</code> · admin <code>ADMIN-SFE-2627</code></div>
+</div>
+
+<main>
+<div class="wrap">
+
+<!-- ======================= ONGLET 1 : ACCUEIL ======================= -->
+<section class="tab active" id="tab-accueil">
+  <div class="hero">
+    <div class="grid-bg"></div>
+    <span class="tag">PROMOTION <span class="promo"></span></span>
+    <h1>Plateforme de gestion des Stages de Fin d'Études</h1>
+    <p>Classes terminales de la Licence en Génie Civil — un espace unique pour déposer les sujets de PFE, recueillir les vœux d'encadrement des enseignants et organiser les affectations.</p>
+    <div class="ctas">
+      <button class="btn accent" data-go="etudiant">🎓 Je suis étudiant(e) — déposer mon SFE</button>
+      <button class="btn light" data-go="enseignant">👨‍🏫 Je suis enseignant(e)</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🎯 Objectif</h2>
+    <p style="margin:0">La plateforme <b>SFE GC ISET RADES</b> centralise et dématérialise la gestion des stages de fin d'études : chaque binôme (ou monôme) dépose les données de son stage et la demande signée par l'organisme d'accueil, chaque enseignant indique les types de projets qu'il souhaite encadrer, et le <b>Comité des SFE</b> affecte les encadrants académiques en s'appuyant sur ces informations. Fini les fiches papier perdues et les tableaux ressaisis à la main.</p>
+  </div>
+
+  <div class="card">
+    <h2>🧰 Fonctionnalités</h2>
+    <div class="grid g3">
+      <div class="feat"><div class="ic">📝</div><h4>Dépôt en ligne du SFE</h4><p>Saisie du titre, des étudiants (binôme ou monôme), de l'organisme et de l'encadrant professionnel.</p></div>
+      <div class="feat"><div class="ic">📎</div><h4>Demande de stage en PDF</h4><p>Téléversement de la demande signée par l'organisme d'accueil, archivée de manière sécurisée.</p></div>
+      <div class="feat"><div class="ic">🧑‍🏫</div><h4>Vœux des enseignants</h4><p>Chaque encadrant académique choisit les types de projets qu'il souhaite encadrer.</p></div>
+      <div class="feat"><div class="ic">🔐</div><h4>Accès personnel par CIN</h4><p>Chaque étudiant et chaque enseignant accède à son onglet avec son numéro de CIN, à partir des listes établies par le comité.</p></div>
+      <div class="feat"><div class="ic">🔗</div><h4>Affectation & lettres</h4><p>Le comité affecte les projets aux encadrants compatibles et édite les lettres d'affectation (PDF ou Word).</p></div>
+      <div class="feat"><div class="ic">📊</div><h4>Suivi & export</h4><p>Statistiques en temps réel, tableau récapitulatif imprimable et export Excel (CSV).</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🪜 Étapes d'insertion des données de SFE</h2>
+    <div class="steps">
+      <div class="step"><b>Accéder</b><span>Identifiez-vous (nom, prénom, email), ouvrez l'onglet « Réservé aux étudiants » et saisissez votre numéro de CIN.</span></div>
+      <div class="step"><b>Renseigner</b><span>Vos nom et prénom s'affichent automatiquement. Choisissez votre binôme dans la liste (ou « Monôme ») et saisissez le titre du stage.</span></div>
+      <div class="step"><b>Décrire l'accueil</b><span>Organisme d'accueil, adresse, encadrant professionnel et son téléphone.</span></div>
+      <div class="step"><b>Choisir & joindre</b><span>Cochez le(s) type(s) de projet et joignez la demande de stage signée (PDF).</span></div>
+      <div class="step"><b>Valider</b><span>Cliquez sur « Valider la saisie » : un message confirme l'enregistrement de vos données.</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h">
+      <h2>📈 Statistiques des SFE déposés — promotion <span class="promo"></span></h2>
+      <span class="muted" id="statsMaj"></span>
+    </div>
+    <div class="grid g4" style="margin-bottom:20px">
+      <div class="kpi"><b id="kProjets">—</b><span>SFE déposés</span></div>
+      <div class="kpi"><b id="kEtud">—</b><span>Étudiants concernés</span></div>
+      <div class="kpi"><b id="kMode">—</b><span>Binômes / Monômes</span></div>
+      <div class="kpi"><b id="kAff">—</b><span>Projets affectés à un encadrant</span></div>
+    </div>
+    <h3 style="font-size:16px">Répartition par type de projet</h3>
+    <div class="bars" id="statsBars"></div>
+  </div>
+
+  <div class="card">
+    <h2>👤 Le créateur de la plateforme</h2>
+    <div class="author">
+      <div class="avatar">MC</div>
+      <div>
+        <h3 style="margin-bottom:4px">M. CHAKHARI</h3>
+        <p class="muted" style="margin:0 0 8px;font-weight:600">Enseignant universitaire en Génie Civil · Expert en BIM et techniques de construction</p>
+        <p style="margin:0">Fort de <b>20 ans d'expérience</b> à l'échelle nationale et internationale, M. CHAKHARI conçoit des outils numériques au service de l'enseignement et de la pratique du génie civil. La plateforme SFE GC ISET RADES s'inscrit dans cette démarche : simplifier l'organisation des stages de fin d'études pour les étudiants, les enseignants et le comité.</p>
+        <p style="margin:8px 0 0"><a href="mailto:chakhari.expertise@gmail.com">chakhari.expertise@gmail.com</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= ONGLET 2 : ÉTUDIANTS ======================= -->
+<section class="tab" id="tab-etudiant">
+  <div class="card gate" id="gate-etudiant">
+    <div class="ic">🎓</div>
+    <h2>Espace réservé aux étudiants</h2>
+    <p class="muted">Saisissez votre <b>numéro de carte d'identité nationale (CIN)</b>. Il sert de code d'accès personnel.</p>
+    <form data-role="etudiant"><input type="password" inputmode="numeric" maxlength="8" placeholder="Numéro de CIN (8 chiffres)" autocomplete="off" required><button class="btn accent">Accéder</button></form>
+    <div class="err-box" style="margin-top:12px"></div>
+  </div>
+  <div id="area-etudiant" hidden>
+    <div class="card">
+      <div class="card-h"><h2>📝 Fiche de dépôt du Stage de Fin d'Études</h2><span class="pill">Promotion <span class="promo"></span></span></div>
+      <p class="muted" style="margin-top:-6px">Les champs marqués <span style="color:var(--accent-2)">*</span> sont obligatoires. Un binôme ne peut déposer qu'une seule fiche : si votre binôme l'a déjà déposée, elle s'affiche ici et vous pouvez la mettre à jour.</p>
+      <div id="meEtudiant"></div>
+      <form id="formEtudiant" novalidate></form>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= ONGLET 3 : ENSEIGNANTS ======================= -->
+<section class="tab" id="tab-enseignant">
+  <div class="card gate" id="gate-enseignant">
+    <div class="ic">👨‍🏫</div>
+    <h2>Espace réservé aux enseignants</h2>
+    <p class="muted">Saisissez votre <b>numéro de carte d'identité nationale (CIN)</b>. Il sert de code d'accès personnel.</p>
+    <form data-role="enseignant"><input type="password" inputmode="numeric" maxlength="8" placeholder="Numéro de CIN (8 chiffres)" autocomplete="off" required><button class="btn accent">Accéder</button></form>
+    <div class="err-box" style="margin-top:12px"></div>
+  </div>
+  <div id="area-enseignant" hidden>
+    <div class="card">
+      <div class="card-h"><h2>🧑‍🏫 Fiche de l'encadrant académique</h2><span class="pill">Promotion <span class="promo"></span></span></div>
+      <p class="muted" style="margin-top:-6px">Indiquez vos coordonnées et les types de projets que vous souhaitez encadrer. Un nouveau dépôt met à jour votre fiche.</p>
+      <div id="meEnseignant"></div>
+      <form id="formEnseignant" novalidate></form>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= ONGLET 4 : COMITÉ ======================= -->
+<section class="tab" id="tab-comite">
+  <div class="card gate" id="gate-comite">
+    <div class="ic">🏛️</div>
+    <h2>Comité des SFE</h2>
+    <p class="muted">Accès réservé aux membres du comité.</p>
+    <form data-role="comite"><input type="password" placeholder="Mot de passe du comité" autocomplete="off" required><button class="btn accent">Accéder</button></form>
+    <div class="err-box" style="margin-top:12px"></div>
+  </div>
+
+  <div id="area-comite" hidden>
+    <div class="card">
+      <div class="card-h">
+        <h2>🏛️ Tableau de bord du Comité des SFE</h2>
+        <div class="toolbar">
+          <button class="btn ghost sm" id="refreshBtn">⟳ Actualiser</button>
+          <button class="btn ghost sm" id="csvProjetsBtn">⬇ Export projets (Excel)</button>
+          <button class="btn ghost sm" id="csvEnsBtn">⬇ Export enseignants (Excel)</button>
+        </div>
+      </div>
+      <div class="grid g4">
+        <div class="kpi"><b id="cProjets">0</b><span>Projets déposés</span></div>
+        <div class="kpi"><b id="cEns">0</b><span>Enseignants inscrits</span></div>
+        <div class="kpi"><b id="cAff">0</b><span>Projets affectés</span></div>
+        <div class="kpi"><b id="cNon">0</b><span>Projets sans encadrant</span></div>
+      </div>
+    </div>
+
+    <div class="card" id="listesCard">
+      <div class="card-h">
+        <h3>🪪 Listes d'accès par numéro de CIN</h3>
+        <div class="seg" style="margin:0">
+          <label><input type="radio" name="listeKind" value="etudiants" checked> 🎓 Étudiants <span class="pill" id="nLE">0</span></label>
+          <label><input type="radio" name="listeKind" value="enseignants"> 👨‍🏫 Enseignants <span class="pill" id="nLT">0</span></label>
+        </div>
+      </div>
+      <p class="note">Seules les personnes inscrites ici peuvent accéder à leur onglet : leur <b>numéro de CIN (8 chiffres)</b> est leur code d'accès, et leurs nom et prénom s'affichent automatiquement dans leur fiche.
+        Saisissez une personne par ligne au format <b>NOM ; Prénom ; N° CIN</b>. Le séparateur peut être « ; », « , » ou une tabulation, donc un copier-coller depuis Excel fonctionne. Un CIN déjà présent met à jour le nom et le prénom.</p>
+      <div class="field"><textarea id="listePaste" rows="5" placeholder="BEN ALI;Mohamed;01234567&#10;TRABELSI;Sana;07654321"></textarea></div>
+      <div class="err-box" id="listeErr"></div>
+      <div class="toolbar" style="margin-bottom:14px">
+        <button class="btn accent sm" id="listeImportBtn">➕ Ajouter / mettre à jour la liste</button>
+        <label class="btn ghost sm" style="cursor:pointer">📂 Charger un fichier CSV<input type="file" id="listeFile" accept=".csv,.txt,text/csv" hidden></label>
+        <button class="btn ghost sm" id="listeCsvBtn">⬇ Export de la liste (Excel)</button>
+        <input type="search" id="listeSearch" placeholder="Rechercher (nom, prénom, CIN…)" style="margin-left:auto">
+      </div>
+      <div class="tbl-wrap"><table id="tblListe"></table></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">
+        <h3>📋 Liste des projets déposés <span class="pill" id="nProjets">0</span></h3>
+        <div class="toolbar">
+          <label class="muted" for="sortProjets" style="font-size:14px">Classer par :</label>
+          <select id="sortProjets" style="width:auto">
+            <option value="type">Type de projet (regroupé)</option>
+            <option value="recent">Date de saisie (plus récent)</option>
+            <option value="ancien">Date de saisie (plus ancien)</option>
+            <option value="titre">Titre (A → Z)</option>
+            <option value="organisme">Organisme d'accueil (A → Z)</option>
+          </select>
+          <input type="search" id="searchProjets" placeholder="Rechercher (titre, étudiant, organisme…)">
+        </div>
+      </div>
+      <div class="type-filter" id="typeFilter"></div>
+      <div class="tbl-wrap"><table id="tblProjets"></table></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">
+        <h3>🧑‍🏫 Liste des enseignants (encadrants académiques) <span class="pill" id="nEns">0</span></h3>
+      </div>
+      <div class="tbl-wrap"><table id="tblEns"></table></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">
+        <h3>🔗 Affectation des projets aux encadrants académiques</h3>
+        <div class="toolbar">
+          <label class="switch"><input type="checkbox" id="showAll"> Afficher aussi les enseignants non compatibles</label>
+          <button class="btn ghost sm" id="autoBtn" title="Propose un encadrant compatible et le moins chargé pour chaque projet non affecté">✨ Proposer automatiquement</button>
+          <button class="btn accent sm" id="saveAffBtn">✔ Enregistrer les affectations</button>
+        </div>
+      </div>
+      <p class="muted" style="margin-top:-4px">Pour chaque projet, la liste propose d'abord les enseignants ayant choisi au moins un des types de projet (★ compatible), avec leur nombre de projets déjà affectés.</p>
+      <div class="tbl-wrap"><table id="tblAff"></table></div>
+    </div>
+
+    <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <span>Le tableau récapitulatif, les statistiques et les <b>lettres d'affectation</b> se trouvent dans l'onglet « Affectation SFE ».</span>
+      <button class="btn" data-go="affectation">🔗 Ouvrir l'onglet Affectation SFE →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= ONGLET 5 : AFFECTATION SFE ======================= -->
+<section class="tab" id="tab-affectation">
+  <div class="card gate" id="gate-affectation">
+    <div class="ic">🔗</div>
+    <h2>Affectation SFE</h2>
+    <p class="muted">Onglet réservé au Comité des SFE.</p>
+    <form data-role="comite"><input type="password" placeholder="Mot de passe du comité" autocomplete="off" required><button class="btn accent">Accéder</button></form>
+    <div class="err-box" style="margin-top:12px"></div>
+  </div>
+
+  <div id="area-affectation" hidden>
+    <div class="card">
+      <div class="card-h">
+        <h2>📊 Statistiques des affectations — promotion <span class="promo"></span></h2>
+        <button class="btn ghost sm" data-refresh>⟳ Actualiser</button>
+      </div>
+      <div class="grid g4" style="margin-bottom:20px">
+        <div class="kpi"><b id="aAff">0</b><span>Projets affectés</span></div>
+        <div class="kpi"><b id="aNon">0</b><span>Projets non affectés</span></div>
+        <div class="kpi"><b id="aEnsChoisis">0</b><span>Enseignants choisis (≥ 1 projet)</span></div>
+        <div class="kpi"><b id="aEnsNon">0</b><span>Enseignants non choisis</span></div>
+        <div class="kpi"><b id="aTaux">0 %</b><span>Taux d'affectation</span></div>
+        <div class="kpi"><b id="aMoy">0</b><span>Projets par enseignant choisi (moyenne)</span></div>
+        <div class="kpi"><b id="aMax">0</b><span>Charge maximale d'un enseignant</span></div>
+        <div class="kpi"><b id="aEtud">0</b><span>Étudiants affectés</span></div>
+      </div>
+      <div class="stat-split">
+        <div>
+          <h3 style="font-size:16px">Charge d'encadrement par enseignant</h3>
+          <div class="bars" id="barsCharge"></div>
+        </div>
+        <div>
+          <h3 style="font-size:16px">Projets affectés / non affectés par type</h3>
+          <div class="bars" id="barsTypeAff"></div>
+        </div>
+      </div>
+      <div class="stat-split" style="margin-top:18px">
+        <div><h3 style="font-size:16px">Projets non encore affectés</h3><div class="names" id="listNonAff"></div></div>
+        <div><h3 style="font-size:16px">Enseignants non encore choisis</h3><div class="names" id="listEnsNon"></div></div>
+      </div>
+    </div>
+
+    <div class="card" id="recapCard">
+      <div class="print-head"><h2>SFE GC ISET RADES — Récapitulatif des affectations — Promotion <span class="promo"></span></h2></div>
+      <div class="card-h">
+        <h3>✅ Tableau récapitulatif des affectations <span class="pill" id="nRecap">0</span></h3>
+        <div class="toolbar no-print">
+          <button class="btn ghost sm" id="csvRecapBtn">⬇ Export (Excel)</button>
+          <button class="btn ghost sm" id="printRecapBtn">🖨 Imprimer le tableau</button>
+        </div>
+      </div>
+      <div class="note no-print" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between">
+        <span><b>Une lettre à la fois</b> : boutons PDF / Word / Imprimer de chaque ligne.<br>
+          <b>Plusieurs lettres dans un seul fichier</b> : cochez les lignes voulues (aucune case cochée = toutes les lettres), puis choisissez le format. <span class="pill" id="selInfo"></span></span>
+        <span class="toolbar">
+          <button class="btn accent sm" id="allLettersBtn">📄 Un seul fichier PDF</button>
+          <button class="btn sm" id="allWordBtn">📝 Un seul fichier Word</button>
+          <button class="btn ghost sm" id="allPrintBtn">🖨 Imprimer les lettres</button>
+        </span>
+      </div>
+      <div class="tbl-wrap"><table id="tblRecap"></table></div>
+    </div>
+
+    <div class="card cfg">
+      <div class="card-h">
+        <h3>✉️ Paramètres de la lettre d'affectation</h3>
+        <div class="toolbar"><button class="btn ghost sm" id="previewLetterBtn">👁 Aperçu</button><button class="btn sm" id="saveCfgBtn">💾 Enregistrer les paramètres</button></div>
+      </div>
+      <form id="cfgForm" class="grid g2" onsubmit="return false">
+        <div class="field" style="grid-column:1/-1"><label for="cfg_entete">En-tête (une ligne par ligne d'en-tête)</label><textarea id="cfg_entete" name="entete" rows="3"></textarea></div>
+        <div class="field"><label for="cfg_periode_debut">Période du stage — du</label><input type="text" id="cfg_periode_debut" name="periode_debut"></div>
+        <div class="field"><label for="cfg_periode_fin">au</label><input type="text" id="cfg_periode_fin" name="periode_fin"></div>
+        <div class="field"><label for="cfg_responsable">Responsable de la formation</label><input type="text" id="cfg_responsable" name="responsable"></div>
+        <div class="field"><label for="cfg_responsable_tel">Téléphone du responsable</label><input type="text" id="cfg_responsable_tel" name="responsable_tel"></div>
+        <div class="field"><label for="cfg_ville">Lieu de signature (« Fait à … »)</label><input type="text" id="cfg_ville" name="ville"></div>
+        <div class="field"><label for="cfg_niveau">Niveau des étudiants</label><input type="text" id="cfg_niveau" name="niveau"></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= ONGLET 6 : ADMIN ======================= -->
+<section class="tab" id="tab-admin">
+  <div class="card gate" id="gate-admin">
+    <div class="ic">⚙️</div>
+    <h2>Administration</h2>
+    <p class="muted">Accès réservé à l'administrateur de la plateforme.</p>
+    <form data-role="admin"><input type="password" placeholder="Mot de passe administrateur" autocomplete="off" required><button class="btn accent">Accéder</button></form>
+    <div class="err-box" style="margin-top:12px"></div>
+  </div>
+
+  <div id="area-admin" hidden>
+    <div class="card">
+      <div class="card-h">
+        <h2>👥 Registre des visiteurs de la plateforme</h2>
+        <div class="toolbar">
+          <button class="btn ghost sm" id="visRefreshBtn">⟳ Actualiser</button>
+          <button class="btn ghost sm" id="visCsvBtn">⬇ Export (Excel)</button>
+        </div>
+      </div>
+      <div class="grid g4" style="margin-bottom:18px">
+        <div class="kpi"><b id="vTotal">0</b><span>Visiteurs enregistrés</span></div>
+        <div class="kpi"><b id="vEtu">0</b><span>Étudiants</span></div>
+        <div class="kpi"><b id="vEns">0</b><span>Enseignants</span></div>
+        <div class="kpi"><b id="vAutre">0</b><span>Autres visiteurs</span></div>
+      </div>
+      <div class="toolbar" style="margin-bottom:12px">
+        <select id="visProfil" style="width:auto"><option value="">Tous les profils</option><option>Étudiant</option><option>Enseignant</option><option>Autre</option></select>
+        <input type="search" id="visSearch" placeholder="Rechercher (nom, prénom, email…)">
+        <span class="muted" id="visVisites"></span>
+      </div>
+      <div class="tbl-wrap"><table id="tblVis"></table></div>
+    </div>
+  </div>
+</section>
+
+</div>
+</main>
+
+<footer>SFE GC ISET RADES · Département Génie Civil · Promotion <span class="promo"></span> — Plateforme conçue par M. CHAKHARI</footer>
+
+<div class="modal-bg" id="modalBg"><div class="modal" role="dialog" aria-modal="true"><button class="x" aria-label="Fermer">×</button><div id="modalBody"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<!-- Identification obligatoire avant l'accès à la plateforme -->
+<div class="visitor-bg" id="visitorBg">
+  <form class="visitor" id="visitorForm" novalidate>
+    <div class="logo">
+      <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="10" fill="#e8772e"/><path d="M6 30 L22 12 L38 30" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M6 30 H38 M12 30 V36 M22 30 V36 M32 30 V36 M14 21.5 L22 30 L30 21.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <div><b>SFE GC ISET RADES</b><div class="muted" style="font-size:14px">Stages de fin d'études · Promotion <span class="promo"></span></div></div>
+    </div>
+    <h3>Bienvenue — identifiez-vous pour accéder à la plateforme</h3>
+    <div class="err-box"></div>
+    <div class="grid g2">
+      <div class="field"><label for="v_nom">Nom <span class="req">*</span></label><input type="text" id="v_nom" name="nom" required maxlength="80" autocomplete="family-name"></div>
+      <div class="field"><label for="v_prenom">Prénom <span class="req">*</span></label><input type="text" id="v_prenom" name="prenom" required maxlength="80" autocomplete="given-name"></div>
+    </div>
+    <div class="field"><label for="v_email">Email <span class="req">*</span></label><input type="email" id="v_email" name="email" required maxlength="120" autocomplete="email"></div>
+    <div class="field"><label>Vous êtes <span class="req">*</span></label>
+      <div class="profils">
+        <label><input type="radio" name="profil" value="Étudiant" checked>🎓 Étudiant</label>
+        <label><input type="radio" name="profil" value="Enseignant">👨‍🏫 Enseignant</label>
+        <label><input type="radio" name="profil" value="Autre">👤 Autre</label>
+      </div>
+    </div>
+    <button type="submit" class="btn accent big" style="width:100%;justify-content:center;margin-top:8px">Accéder à la plateforme →</button>
+    <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)">
+      <div style="font-weight:700;font-size:14px;color:var(--navy);margin-bottom:6px">⚙️ Accès administrateur</div>
+      <div class="err-box" id="adminDirectErr"></div>
+      <div style="display:flex;gap:8px">
+        <input type="password" id="adminDirectPwd" placeholder="Mot de passe administrateur" autocomplete="off">
+        <button type="button" class="btn sm" id="adminDirectBtn" style="white-space:nowrap">Entrer</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+/* ===========================================================================
+   CONFIGURATION — collez ici l'URL de l'application Web Apps Script
+   (Déployer > Gérer les déploiements > URL se terminant par /exec)
+   Laissez vide pour tester en mode démonstration.
+   =========================================================================== */
+const API_URL = "";
+const PROMO = "2026-2027";
+
+const TYPES = [
+  "Étude d'un bâtiment",
+  "Étude d'une structure CM",
+  "Étude d'un projet de VRD",
+  "Étude pathologique d'un bâtiment",
+  "Suivi et contrôle des travaux de bâtiment",
+  "Suivi et contrôle des travaux de VRD",
+  "Projet de recherche au laboratoire"
+];
+const MAX_PDF = 6 * 1024 * 1024;
+
+/* ------------------------------ Utilitaires ------------------------------ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const splitTypes = s => String(s || "").split("|").map(x => x.trim()).filter(Boolean);
+function fmtDate(s){
+  if(!s) return "";
+  const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+  return m ? `${m[3]}/${m[2]}/${m[1]} à ${m[4]}h${m[5]}` : s;
+}
+function store(k, v){ try{ v === undefined ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); }catch(e){} }
+function load(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }
+let toastT;
+function toast(msg, isErr){
+  const t = $("#toast"); t.textContent = msg; t.className = "toast on" + (isErr ? " err" : "");
+  clearTimeout(toastT); toastT = setTimeout(() => t.className = "toast", 3800);
+}
+function openModal(html){ $("#modalBody").innerHTML = html; $("#modalBg").classList.add("on"); }
+function closeModal(){ $("#modalBg").classList.remove("on"); $("#modalBody").innerHTML = ""; }
+$("#modalBg").addEventListener("click", e => { if(e.target.id === "modalBg" || e.target.classList.contains("x")) closeModal(); });
+document.addEventListener("keydown", e => { if(e.key === "Escape") closeModal(); });
+function confirmBox(msg, okLabel = "Confirmer"){
+  return new Promise(res => {
+    openModal(`<h3>Confirmation</h3><p>${esc(msg)}</p><div class="toolbar" style="justify-content:flex-end;margin-top:16px">
+      <button class="btn ghost" id="cfNo">Annuler</button><button class="btn danger" id="cfYes">${esc(okLabel)}</button></div>`);
+    $("#cfNo").onclick = () => { closeModal(); res(false); };
+    $("#cfYes").onclick = () => { closeModal(); res(true); };
+  });
+}
+function fileToB64(file){
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(String(r.result).split(",")[1] || "");
+    r.onerror = () => rej(new Error("Lecture du fichier impossible."));
+    r.readAsDataURL(file);
+  });
+}
+function b64ToBlob(b64, type){
+  const bin = atob(b64), arr = new Uint8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], {type});
+}
+function downloadBlob(blob, name){
+  const url = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = url; a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1500);
+}
+function busy(btn, on, label){
+  if(on){ btn.dataset.html = btn.innerHTML; btn.disabled = true; btn.innerHTML = `<span class="spin"></span> ${label || "Enregistrement…"}`; }
+  else { btn.disabled = false; if(btn.dataset.html) btn.innerHTML = btn.dataset.html; }
+}
+
+/* ------------------------------ Accès serveur ---------------------------- */
+async function api(action, payload = {}){
+  if(!API_URL) return demoApi(action, JSON.parse(JSON.stringify(payload)));
+  let res;
+  try{
+    res = await fetch(API_URL, { method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"},
+      body: JSON.stringify({ action, ...payload }) });
+  }catch(e){ throw new Error("Connexion au serveur impossible. Vérifiez votre connexion Internet."); }
+  let j;
+  try{ j = await res.json(); }catch(e){ throw new Error("Réponse du serveur illisible."); }
+  if(!j.ok) throw new Error(j.error || "Erreur serveur.");
+  return j;
+}
+
+/* ---------- Mode démonstration (données locales, même logique que le serveur) ---------- */
+const DEMO_CODES = { etudiant: "ETU-GC-2627", enseignant: "ENS-GC-2627", comite: "COMITE-SFE-2627", admin: "ADMIN-SFE-2627" };
+const DEFAULT_CFG = {
+  entete: "République Tunisienne\nMinistère de l'Enseignement Supérieur et de la Recherche Scientifique\nISETR — Département Génie Civil",
+  ville: "Radès", periode_debut: "01 janvier 2026", periode_fin: "30 avril 2026",
+  responsable: "M. CHAKHARI", responsable_tel: "50 944 859", niveau: "classe terminale de la Licence en Génie Civil"
+};
+const demoPdf = {};
+function demoDb(){
+  let db; try{ db = JSON.parse(localStorage.getItem("sfe_demo_db")); }catch(e){}
+  db = db || {}; db.projets = db.projets || []; db.enseignants = db.enseignants || []; db.visiteurs = db.visiteurs || [];
+  db.listeEtudiants = db.listeEtudiants || []; db.listeEnseignants = db.listeEnseignants || [];
+  if(!db.seeded){   // listes d'exemple pour tester le mode démonstration
+    [["BEN ALI","Mohamed"],["TRABELSI","Sana"],["GHARBI","Youssef"],["JLASSI","Amira"],["MEJRI","Karim"],["HAMMAMI","Ines"]]
+      .forEach(([n, p], i) => { if(!db.listeEtudiants.some(s => s.cin === "1000000" + (i + 1))) db.listeEtudiants.push({ id: demoId("S"), nom: n, prenom: p, cin: "1000000" + (i + 1), date_ajout: nowStr() }); });
+    [["SASSI","Riadh"],["KHELIFI","Leila"],["BOUAZIZI","Nabil"]]
+      .forEach(([n, p], i) => { if(!db.listeEnseignants.some(s => s.cin === "2000000" + (i + 1))) db.listeEnseignants.push({ id: demoId("T"), nom: n, prenom: p, cin: "2000000" + (i + 1), date_ajout: nowStr() }); });
+    db.seeded = true; demoSave(db);
+  }
+  return db;
+}
+function demoSave(db){ try{ localStorage.setItem("sfe_demo_db", JSON.stringify(db)); }catch(e){} }
+function nowStr(){ const d = new Date(), p = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; }
+let demoSeq = 0;
+function demoId(pre){ return pre + Date.now().toString(36).toUpperCase() + (demoSeq++).toString(36).toUpperCase() + Math.floor(Math.random() * 900 + 100); }
+const normCin = c => String(c ?? "").replace(/\D/g, "");
+const fullName = s => s ? `${s.nom || ""} ${s.prenom || ""}`.trim() : "";
+async function demoApi(a, r){
+  await new Promise(x => setTimeout(x, 350));
+  const db = demoDb();
+  const findCin = (role, code) => { const c = normCin(code); if(c.length !== 8) return null;
+    return (role === "etudiant" ? db.listeEtudiants : db.listeEnseignants).find(s => s.cin === c) || null; };
+  const has = (role, code) => {
+    if(!code) return false;
+    if(role === "etudiant" || role === "enseignant") return !!findCin(role, code);
+    return DEMO_CODES[role] === String(code).trim();
+  };
+  const need = roles => { if(!roles.some(x => has(x, r.code))) throw new Error("Code d'accès invalide ou expiré. Reconnectez-vous."); };
+  const inProj = (p, sid) => p.e1_id === sid || p.e2_id === sid;
+  if(a === "stats"){
+    const P = db.projets, parType = {}; TYPES.forEach(t => parType[t] = 0);
+    P.forEach(p => splitTypes(p.types).forEach(t => { if(t in parType) parType[t]++; }));
+    return { ok: true, stats: { promotion: PROMO, projets: P.length, binomes: P.filter(p => p.mode !== "Monôme").length,
+      monomes: P.filter(p => p.mode === "Monôme").length, etudiants: P.reduce((s, p) => s + (p.mode === "Monôme" ? 1 : 2), 0),
+      enseignants: db.enseignants.length, affectes: P.filter(p => p.encadrant_id).length, parType, maj: nowStr() } };
+  }
+  if(a === "login") return { ok: true, valid: has(r.role, r.code) };
+  if(a === "visit"){
+    const d = r.data || {}, email = String(d.email || "").toLowerCase().trim();
+    let v = db.visiteurs.find(x => x.email === email);
+    if(!v){ v = { id: demoId("V"), date_premiere: nowStr(), nb_visites: "0", email }; db.visiteurs.push(v); }
+    Object.assign(v, { nom: String(d.nom).toUpperCase(), prenom: d.prenom, profil: d.profil, date_derniere: nowStr(), nb_visites: String((+v.nb_visites || 0) + 1) });
+    demoSave(db); return { ok: true };
+  }
+  if(a === "listVisiteurs" || a === "deleteVisiteur"){
+    need(["admin"]);
+    if(a === "listVisiteurs") return { ok: true, visiteurs: db.visiteurs };
+    db.visiteurs = db.visiteurs.filter(v => v.id !== r.id); demoSave(db); return { ok: true };
+  }
+
+  /* Enregistrement d'un projet.
+     ctx.meId : étudiant connecté (par son CIN) ; ctx.projId : modification par le comité. */
+  const saveP = (d, pdf, ctx) => {
+    d = d || {};
+    const L = db.listeEtudiants, mono = d.mode === "Monôme";
+    const e1 = L.find(s => s.id === (ctx.meId || d.e1_id));
+    if(!e1) throw new Error(ctx.meId ? "Votre CIN ne figure plus dans la liste des étudiants. Contactez le Comité des SFE." : "Choisissez l'étudiant 1 dans la liste.");
+    const e2 = mono ? e1 : L.find(s => s.id === d.e2_id);
+    if(!e2) throw new Error("Veuillez choisir votre binôme dans la liste des étudiants.");
+    if(!mono && e2.id === e1.id) throw new Error("L'étudiant 2 doit être différent de l'étudiant 1.");
+    const prev = ctx.projId ? db.projets.find(p => p.id === ctx.projId) : db.projets.find(p => inProj(p, e1.id));
+    if(ctx.projId && !prev) throw new Error("Projet introuvable.");
+    const other = sid => db.projets.find(p => p !== prev && inProj(p, sid));
+    if(other(e1.id)) throw new Error(`${fullName(e1)} est déjà engagé(e) dans un autre SFE.`);
+    if(!mono && other(e2.id)) throw new Error(`Le binôme choisi (${fullName(e2)}) a déjà été choisi dans un autre SFE. Vous ne pouvez pas valider ce choix : choisissez un autre binôme ou contactez le Comité des SFE.`);
+    const types = (d.types || []).filter(t => TYPES.includes(t));
+    if(!types.length) throw new Error("Choisissez au moins un type de projet.");
+    let A = { s: e1, tel: d.e1_tel, email: d.e1_email }, B = mono ? A : { s: e2, tel: d.e2_tel, email: d.e2_email };
+    // L'étudiant 2 qui met à jour la fiche reste étudiant 2
+    if(ctx.meId && prev && !mono && prev.mode !== "Monôme" && prev.e2_id === ctx.meId) [A, B] = [B, A];
+    const o = { mode: mono ? "Monôme" : "Binôme", types: types.join(" | ") };
+    ["titre", "organisme", "adresse", "enc_pro_nom", "enc_pro_tel"].forEach(k => o[k] = String(d[k] ?? "").trim());
+    [["e1", A], ["e2", B]].forEach(([k, x]) => { o[k + "_id"] = x.s.id; o[k + "_nom"] = fullName(x.s);
+      o[k + "_tel"] = String(x.tel || "").trim(); o[k + "_email"] = String(x.email || "").toLowerCase().trim(); });
+    o.id = prev ? prev.id : demoId("P");
+    o.date_saisie = prev ? prev.date_saisie : nowStr(); o.date_modif = prev ? nowStr() : "";
+    o.encadrant_id = prev ? prev.encadrant_id : ""; o.date_affectation = prev ? prev.date_affectation : "";
+    o.pdf_id = prev ? prev.pdf_id : ""; o.pdf_nom = prev ? prev.pdf_nom : "";
+    if(pdf && pdf.data){ o.pdf_id = "pdf_" + o.id + "_" + Date.now(); o.pdf_nom = pdf.name; demoPdf[o.id] = pdf.data;
+      try{ localStorage.setItem("sfe_demo_pdf_" + o.id, pdf.data); }catch(e){} }
+    if(!o.pdf_id) throw new Error("La demande de stage signée par l'organisme d'accueil (PDF) est obligatoire.");
+    if(prev) Object.assign(prev, o); else db.projets.push(o);
+    demoSave(db); return { ok: true, id: o.id, date: prev ? o.date_modif : o.date_saisie, updated: !!prev };
+  };
+  const saveE = (d, ctx) => {
+    d = d || {};
+    const entry = ctx.meId ? db.listeEnseignants.find(x => x.id === ctx.meId) : null;
+    if(ctx.meId && !entry) throw new Error("Votre CIN ne figure plus dans la liste des enseignants. Contactez le Comité des SFE.");
+    const prev = ctx.id ? db.enseignants.find(e => e.id === ctx.id) : db.enseignants.find(e => e.liste_id === ctx.meId);
+    if(ctx.id && !prev) throw new Error("Enseignant introuvable.");
+    const o = { nom: entry ? fullName(entry) : String(d.nom || "").trim(), tel: String(d.tel || "").trim(), email: String(d.email || "").toLowerCase().trim() };
+    if(!o.nom) throw new Error("Le nom est obligatoire.");
+    if(entry) o.liste_id = entry.id;
+    const types = (d.types || []).filter(t => TYPES.includes(t));
+    if(!types.length) throw new Error("Choisissez au moins un type de projet à encadrer.");
+    o.types = types.join(" | ");
+    o.id = prev ? prev.id : demoId("E"); o.date_saisie = prev ? prev.date_saisie : nowStr(); o.date_modif = prev ? nowStr() : "";
+    if(prev) Object.assign(prev, o); else db.enseignants.push(o);
+    demoSave(db); return { ok: true, id: o.id, date: prev ? o.date_modif : o.date_saisie, updated: !!prev };
+  };
+
+  if(a === "me"){
+    if(r.role === "etudiant"){
+      need(["etudiant"]);
+      const s = findCin("etudiant", r.code), proj = db.projets.find(p => inProj(p, s.id)) || null;
+      const enc = proj && proj.encadrant_id ? db.enseignants.find(e => e.id === proj.encadrant_id) : null;
+      const partenaires = db.listeEtudiants.filter(x => x.id !== s.id)
+        .map(x => ({ id: x.id, nom: x.nom, prenom: x.prenom, pris: db.projets.some(p => p !== proj && inProj(p, x.id)) }));
+      return { ok: true, etudiant: { id: s.id, nom: s.nom, prenom: s.prenom }, projet: proj, encadrant: enc ? enc.nom : "", partenaires };
+    }
+    need(["enseignant"]);
+    const t = findCin("enseignant", r.code);
+    return { ok: true, enseignant: { id: t.id, nom: t.nom, prenom: t.prenom }, fiche: db.enseignants.find(e => e.liste_id === t.id) || null,
+      nbProjets: (() => { const f = db.enseignants.find(e => e.liste_id === t.id); return f ? db.projets.filter(p => p.encadrant_id === f.id).length : 0; })() };
+  }
+  if(a === "submitProjet"){ need(["etudiant"]); return saveP(r.data, r.pdf, { meId: findCin("etudiant", r.code).id }); }
+  if(a === "submitEnseignant"){ need(["enseignant"]); return saveE(r.data, { meId: findCin("enseignant", r.code).id }); }
+  need(["comite"]);
+  switch(a){
+    case "listAll": return { ok: true, projets: db.projets, enseignants: db.enseignants, listeEtudiants: db.listeEtudiants, listeEnseignants: db.listeEnseignants };
+    case "updateProjet": return saveP(r.data, r.pdf, { projId: r.id });
+    case "updateEnseignant": return saveE(r.data, { id: r.id });
+    case "deleteProjet": db.projets = db.projets.filter(p => p.id !== r.id); demoSave(db); return { ok: true };
+    case "deleteEnseignant": db.enseignants = db.enseignants.filter(e => e.id !== r.id);
+      db.projets.forEach(p => { if(p.encadrant_id === r.id){ p.encadrant_id = ""; p.date_affectation = ""; } }); demoSave(db); return { ok: true };
+    case "importListe": {
+      const ens = r.kind === "enseignants", L = ens ? db.listeEnseignants : db.listeEtudiants; let added = 0, updated = 0;
+      (r.rows || []).forEach(x => {
+        const cin = normCin(x.cin); if(cin.length !== 8) return;
+        const nom = String(x.nom || "").trim().toUpperCase(), prenom = String(x.prenom || "").trim(); if(!nom) return;
+        const s = L.find(y => y.cin === cin);
+        if(s){ s.nom = nom; s.prenom = prenom; updated++; } else { L.push({ id: demoId(ens ? "T" : "S"), nom, prenom, cin, date_ajout: nowStr() }); added++; }
+      });
+      db.projets.forEach(p => { ["e1", "e2"].forEach(k => { const s = db.listeEtudiants.find(y => y.id === p[k + "_id"]); if(s) p[k + "_nom"] = fullName(s); }); });
+      db.enseignants.forEach(e => { const t = db.listeEnseignants.find(y => y.id === e.liste_id); if(t) e.nom = fullName(t); });
+      demoSave(db); return { ok: true, added, updated };
+    }
+    case "deleteListe": {
+      const k = r.kind === "enseignants" ? "listeEnseignants" : "listeEtudiants";
+      db[k] = db[k].filter(s => s.id !== r.id); demoSave(db); return { ok: true };
+    }
+    case "affecter": { let n = 0; (r.assignments || []).forEach(x => { const p = db.projets.find(p => p.id === x.id);
+        if(p && p.encadrant_id !== x.encadrant_id){ p.encadrant_id = x.encadrant_id; p.date_affectation = x.encadrant_id ? nowStr() : ""; n++; } });
+      demoSave(db); return { ok: true, changed: n }; }
+    case "getPdf": { const p = db.projets.find(p => p.id === r.id); let data = demoPdf[r.id];
+      if(!data){ try{ data = localStorage.getItem("sfe_demo_pdf_" + r.id); }catch(e){} }
+      if(!p || !data) throw new Error("PDF non disponible en mode démonstration (rechargé depuis un autre navigateur).");
+      return { ok: true, name: p.pdf_nom || p.id + ".pdf", data }; }
+    case "getConfig": { let c = {}; try{ c = JSON.parse(localStorage.getItem("sfe_demo_cfg")) || {}; }catch(e){}
+      return { ok: true, config: { ...DEFAULT_CFG, ...c } }; }
+    case "setConfig": { const c = {}; Object.keys(DEFAULT_CFG).forEach(k => c[k] = r.config[k] ?? DEFAULT_CFG[k]);
+      try{ localStorage.setItem("sfe_demo_cfg", JSON.stringify(c)); }catch(e){} return { ok: true, config: c }; }
+  }
+  throw new Error("Action inconnue");
+}
+
+/* ------------------------------ Session & onglets ----------------------- */
+const ROLE_LBL = { etudiant: "Espace étudiant", enseignant: "Espace enseignant", comite: "Comité des SFE" };
+const ALL_TABS = ["accueil", "etudiant", "enseignant", "comite", "affectation", "admin"];
+let session = { role: load("sfe_role"), code: load("sfe_code"), admin: load("sfe_admin") };
+
+/* L'étudiant et l'enseignant ne voient que l'accueil et leur onglet ; le comité voit tout. */
+function allowedTabs(){
+  if(session.role === "etudiant") return ["accueil", "etudiant"].concat(session.admin ? ["admin"] : []);
+  if(session.role === "enseignant") return ["accueil", "enseignant"].concat(session.admin ? ["admin"] : []);
+  return ALL_TABS;
+}
+function canEnter(tab){
+  if(tab === "accueil") return true;
+  if(tab === "admin") return !!session.admin;
+  if(tab === "affectation") return session.role === "comite";
+  return session.role === "comite" || session.role === tab;
+}
+
+function refreshChrome(){
+  const allowed = allowedTabs();
+  $$("nav.tabs button").forEach(b => {
+    b.hidden = !allowed.includes(b.dataset.tab);
+    const lk = $(".lock", b); if(lk) lk.textContent = canEnter(b.dataset.tab) ? "🔓" : "🔒";
+  });
+  const parts = [];
+  if(session.role) parts.push(ROLE_LBL[session.role]);
+  if(session.admin) parts.push("Administrateur");
+  $("#session").classList.toggle("on", parts.length > 0);
+  if(session.who && (session.role === "etudiant" || session.role === "enseignant")) parts.splice(1, 0, session.who);
+  $("#sessionLbl").textContent = parts.length ? "Connecté : " + parts.join(" · ") : "";
+  ["etudiant", "enseignant", "comite", "affectation", "admin"].forEach(r => {
+    const ok = canEnter(r);
+    $("#gate-" + r).hidden = ok;
+    $("#area-" + r).hidden = !ok;
+  });
+}
+function showTab(tab){
+  if(!ALL_TABS.includes(tab)) tab = "accueil";
+  if(!allowedTabs().includes(tab)) tab = session.role && session.role !== "comite" ? session.role : "accueil";
+  $$("nav.tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  $$("section.tab").forEach(s => s.classList.toggle("active", s.id === "tab-" + tab));
+  if(location.hash.slice(1) !== tab) history.replaceState(null, "", "#" + tab);
+  if(tab === "accueil") loadStats();
+  if(tab === "etudiant") session.role === "etudiant" ? loadMeEtudiant() : session.role === "comite" && comiteNote("formEtudiant", "meEtudiant");
+  if(tab === "enseignant") session.role === "enseignant" ? loadMeEnseignant() : session.role === "comite" && comiteNote("formEnseignant", "meEnseignant");
+  if((tab === "comite" || tab === "affectation") && session.role === "comite"){ loadAll(); if(tab === "affectation") loadCfg(); }
+  if(tab === "admin" && session.admin) loadVisiteurs();
+  window.scrollTo({top: 0, behavior: "smooth"});
+}
+$$("nav.tabs button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+document.addEventListener("click", e => { const g = e.target.closest("[data-go]"); if(g){ e.preventDefault(); showTab(g.dataset.go); } });
+window.addEventListener("hashchange", () => showTab(location.hash.slice(1) || "accueil"));
+
+$$(".gate form").forEach(f => f.addEventListener("submit", async e => {
+  e.preventDefault();
+  const role = f.dataset.role, inp = $("input", f), btn = $("button", f), err = $(".err-box", f.parentElement);
+  const tab = f.closest("section.tab").id.replace("tab-", "");
+  err.classList.remove("on");
+  const byCin = role === "etudiant" || role === "enseignant";
+  const code = byCin ? normCin(inp.value) : inp.value.trim();
+  if(byCin && code.length !== 8){ err.textContent = "Le numéro de CIN doit comporter 8 chiffres."; err.classList.add("on"); return; }
+  busy(btn, true, "Vérification…");
+  try{
+    const r = await api("login", { role, code });
+    if(!r.valid) throw new Error(byCin
+      ? `Ce numéro de CIN ne figure pas dans la liste des ${role === "etudiant" ? "étudiants" : "enseignants"} de la promotion. Vérifiez votre saisie ou contactez le Comité des SFE.`
+      : "Mot de passe incorrect.");
+    if(role === "admin"){ session.admin = code; store("sfe_admin", session.admin); }
+    else { session.role = role; session.code = code; session.who = ""; store("sfe_role", role); store("sfe_code", session.code); }
+    inp.value = ""; refreshChrome(); showTab(tab);
+    toast({ etudiant: "Bienvenue dans l'espace étudiant.", enseignant: "Bienvenue dans l'espace enseignant.",
+      comite: "Bienvenue dans l'espace du Comité des SFE.", admin: "Bienvenue dans l'espace d'administration." }[role]);
+  }catch(ex){ err.textContent = ex.message; err.classList.add("on"); }
+  finally{ busy(btn, false); }
+}));
+$("#logoutBtn").addEventListener("click", () => {
+  session = { role: null, code: null, admin: null }; store("sfe_role"); store("sfe_code"); store("sfe_admin");
+  state.projets = []; state.enseignants = []; state.listeEtudiants = []; state.listeEnseignants = []; visState.list = []; meEtu = null; meEns = null; refreshChrome(); showTab("accueil"); toast("Vous êtes déconnecté(e).");
+});
+
+/* ------------------------------ Statistiques (accueil) ------------------ */
+async function loadStats(){
+  try{
+    const { stats: s } = await api("stats");
+    $("#kProjets").textContent = s.projets; $("#kEtud").textContent = s.etudiants;
+    $("#kMode").textContent = `${s.binomes} / ${s.monomes}`; $("#kAff").textContent = `${s.affectes} / ${s.projets}`;
+    const max = Math.max(1, ...Object.values(s.parType));
+    $("#statsBars").innerHTML = TYPES.map(t => { const v = s.parType[t] || 0;
+      return `<div class="bar"><span>${esc(t)}</span><div class="t"><i style="width:${v / max * 100}%"></i></div><em>${v}</em></div>`; }).join("");
+    $("#statsMaj").textContent = "Mise à jour : " + fmtDate(s.maj);
+  }catch(e){
+    $("#statsBars").innerHTML = `<p class="muted">Statistiques indisponibles pour le moment (${esc(e.message)}).</p>`;
+  }
+}
+
+/* ------------------------------ Formulaires ----------------------------- */
+const F = (id, label, type = "text", val = "", extra = "") =>
+  `<div class="field"><label for="${id}">${label} <span class="req">*</span></label>
+   ${type === "textarea" ? `<textarea id="${id}" name="${id.split("_").slice(1).join("_")}" required ${extra}>${esc(val)}</textarea>`
+   : `<input id="${id}" name="${id.split("_").slice(1).join("_")}" type="${type}" value="${esc(val)}" required ${extra}>`}</div>`;
+const RO = (label, val) => `<div class="field"><label>${label}</label><input type="text" value="${esc(val)}" readonly tabindex="-1"></div>`;
+const typesHTML = (pfx, sel = []) => `<div class="types">${TYPES.map((t, i) =>
+  `<label><input type="checkbox" name="types" value="${esc(t)}" ${sel.includes(t) ? "checked" : ""}> ${esc(t)}</label>`).join("")}</div>`;
+const TEL = 'pattern="[0-9 +]{8,20}" title="Numéro de téléphone : chiffres, espaces et + uniquement (8 caractères minimum)" inputmode="tel"';
+const byName = (a, b) => fullName(a).localeCompare(fullName(b), "fr");
+const PRIS_LBL = " — déjà choisi(e) dans un autre SFE";
+function studentSelect(id, name, list, sel, label){
+  return `<div class="field"><label for="${id}">${label} <span class="req">*</span></label>
+    <select id="${id}" name="${name}" required><option value="">— Choisir dans la liste —</option>
+    ${list.slice().sort(byName).map(s => `<option value="${esc(s.id)}" data-nom="${esc(fullName(s))}" ${s.pris ? 'data-pris="1"' : ""} ${s.id === sel ? "selected" : ""}>${esc(fullName(s))}${s.pris ? PRIS_LBL : ""}</option>`).join("")}
+    </select><div class="err-box pris-msg" style="margin:6px 0 0"></div></div>`;
+}
+/* Le projet vu par l'étudiant connecté : il occupe toujours la case « Étudiant 1 (vous) ». */
+function orient(p, meId){
+  if(!p || p.mode === "Monôme" || p.e2_id !== meId) return p;
+  return { ...p, e1_id: p.e2_id, e1_nom: p.e2_nom, e1_tel: p.e2_tel, e1_email: p.e2_email,
+    e2_id: p.e1_id, e2_nom: p.e1_nom, e2_tel: p.e1_tel, e2_email: p.e1_email };
+}
+
+/* opts.me : étudiant connecté (sinon formulaire du comité) ; opts.students : liste des étudiants avec l'indicateur « pris » */
+function projetFormHTML(pfx, p = {}, opts = {}){
+  const mono = p.mode === "Monôme", students = opts.students || [];
+  const e1Block = opts.me
+    ? RO("Nom et prénom", fullName(opts.me))
+    : studentSelect(pfx + "_e1id", "e1_id", students, p.e1_id, "Nom et prénom");
+  return `
+  <div class="err-box"></div>
+  <fieldset><legend>Le stage</legend>
+    ${F(pfx + "_titre", "Titre du stage", "textarea", p.titre, 'rows="2" maxlength="400" placeholder="Ex. : Étude structurale d\'un immeuble R+5 à usage d\'habitation"')}
+  </fieldset>
+  <fieldset><legend>Les étudiants</legend>
+    <div class="seg" role="radiogroup" aria-label="Mode de réalisation">
+      <label><input type="radio" name="mode" value="Binôme" ${mono ? "" : "checked"}> 👥 Binôme</label>
+      <label><input type="radio" name="mode" value="Monôme" ${mono ? "checked" : ""}> 👤 Monôme</label>
+    </div>
+    <p class="note mono-note" ${mono ? "" : "hidden"}>Projet réalisé en <b>monôme</b> : aucun binôme à choisir.</p>
+    <div class="grid g2">
+      <div><h4 style="font-size:15px">${opts.me ? "Étudiant 1 (vous)" : "Étudiant 1"}</h4>
+        ${e1Block}
+        ${F(pfx + "_e1_tel", "Téléphone", "tel", p.e1_tel, TEL)}
+        ${F(pfx + "_e1_email", "Email", "email", p.e1_email, 'maxlength="120" autocomplete="email"')}</div>
+      <div class="e2" ${mono ? "hidden" : ""}><h4 style="font-size:15px">${opts.me ? "Étudiant 2 (votre binôme)" : "Étudiant 2"}</h4>
+        ${students.length ? studentSelect(pfx + "_e2id", "e2_id", students, mono ? "" : p.e2_id, "Nom et prénom du binôme")
+          : '<p class="err-box on">Aucun autre étudiant n\'est inscrit dans la liste. Contactez le Comité des SFE.</p>'}
+        ${F(pfx + "_e2_tel", "Téléphone", "tel", mono ? "" : p.e2_tel, TEL)}
+        ${F(pfx + "_e2_email", "Email", "email", mono ? "" : p.e2_email, 'maxlength="120"')}
+        <p class="muted" style="font-size:13.5px;margin:0">Votre binôme n'apparaît pas dans la liste ? Contactez le Comité des SFE.</p></div>
+    </div>
+  </fieldset>
+  <fieldset><legend>L'organisme d'accueil</legend>
+    ${F(pfx + "_organisme", "Nom de l'organisme d'accueil", "text", p.organisme, 'maxlength="200"')}
+    ${F(pfx + "_adresse", "Adresse de l'organisme d'accueil", "textarea", p.adresse, 'rows="2" maxlength="400"')}
+    <div class="grid g2">
+      ${F(pfx + "_enc_pro_nom", "Nom et prénom de l'encadrant professionnel", "text", p.enc_pro_nom, 'maxlength="120"')}
+      ${F(pfx + "_enc_pro_tel", "Téléphone de l'encadrant professionnel", "tel", p.enc_pro_tel, TEL)}
+    </div>
+  </fieldset>
+  <fieldset><legend>Type(s) de projet à réaliser <span class="req" style="color:var(--accent-2)">*</span></legend>
+    <p class="muted" style="margin:0 0 10px;font-size:14.5px">Cochez un ou plusieurs types.</p>
+    ${typesHTML(pfx, splitTypes(p.types))}
+  </fieldset>
+  <fieldset><legend>Demande de stage signée par l'organisme d'accueil (PDF) <span class="req" style="color:var(--accent-2)">*</span></legend>
+    ${p.pdf_nom ? `<p class="muted" style="margin:0 0 8px">Fichier déjà déposé : <b>${esc(p.pdf_nom)}</b>. Déposez un nouveau fichier uniquement pour le remplacer.</p>`
+      : '<p class="muted" style="margin:0 0 8px">Pièce <b>obligatoire</b> : la saisie ne peut pas être validée sans ce fichier.</p>'}
+    <label class="drop"><input type="file" name="pdf" accept="application/pdf,.pdf">
+      <div style="font-size:30px">📄</div>
+      <div><b>Cliquez ou glissez-déposez votre fichier PDF ici</b></div>
+      <div class="muted" style="font-size:14px">Format PDF uniquement · 6 Mo maximum</div>
+      <div class="fname"></div></label>
+  </fieldset>
+  <div class="validate-row"><button type="submit" class="btn accent big">✔ ${opts.edit ? "Enregistrer les modifications" : "Valider la saisie"}</button></div>`;
+}
+
+function enseignantFormHTML(pfx, e = {}, opts = {}){
+  return `
+  <div class="err-box"></div>
+  <fieldset><legend>Informations personnelles</legend>
+    ${opts.me ? RO("Nom et prénom", fullName(opts.me)) : F(pfx + "_nom", "Nom et prénom", "text", e.nom, 'maxlength="120" autocomplete="name"')}
+    <div class="grid g2">
+      ${F(pfx + "_tel", "Téléphone", "tel", e.tel, TEL)}
+      ${F(pfx + "_email", "Email", "email", e.email, 'maxlength="120" autocomplete="email"')}
+    </div>
+  </fieldset>
+  <fieldset><legend>Type(s) de projet à encadrer <span class="req" style="color:var(--accent-2)">*</span></legend>
+    <p class="muted" style="margin:0 0 10px;font-size:14.5px">Cochez un ou plusieurs types.</p>
+    ${typesHTML(pfx, splitTypes(e.types))}
+  </fieldset>
+  <div class="validate-row"><button type="submit" class="btn accent big">✔ ${opts.edit ? "Enregistrer les modifications" : "Valider la saisie"}</button></div>`;
+}
+
+const prisText = o => `${o.dataset.nom} a déjà été choisi(e) dans un autre SFE. Vous ne pouvez pas valider ce choix : choisissez un autre binôme ou contactez le Comité des SFE.`;
+function bindProjetForm(form){
+  const sync = () => {
+    const mono = $('[name="mode"]:checked', form).value === "Monôme";
+    $(".mono-note", form).hidden = !mono;
+    $(".e2", form).hidden = mono;
+  };
+  $$('[name="mode"]', form).forEach(r => r.addEventListener("change", sync));
+  sync();
+  $$("select[name=e1_id],select[name=e2_id]", form).forEach(s => {
+    const check = () => { const o = s.selectedOptions[0], m = $(".pris-msg", s.parentElement);
+      const pris = !!(o && o.dataset.pris); m.textContent = pris ? "⚠ " + prisText(o) : ""; m.classList.toggle("on", pris); };
+    s.addEventListener("change", check); check();
+  });
+  const drop = $(".drop", form), fi = $('input[type=file]', form), fname = $(".fname", form);
+  const show = () => { const f = fi.files[0]; fname.textContent = f ? `✔ ${f.name} (${(f.size / 1024 / 1024).toFixed(2)} Mo)` : ""; };
+  fi.addEventListener("change", show);
+  ["dragover", "dragenter"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, () => drop.classList.remove("over")));
+  drop.addEventListener("drop", e => { e.preventDefault(); if(e.dataTransfer.files.length){ fi.files = e.dataTransfer.files; show(); } });
+}
+
+function readTypes(form){ return $$('input[name="types"]:checked', form).map(i => i.value); }
+function fail(form, msg){ const b = $(".err-box", form); b.textContent = msg; b.classList.add("on"); b.scrollIntoView({behavior: "smooth", block: "center"}); }
+const visibleRequired = form => $$("input[required],textarea[required],select[required]", form).filter(f => !f.closest("[hidden]"));
+
+async function collectProjet(form, requirePdf){
+  $(".err-box", form).classList.remove("on");
+  const fields = visibleRequired(form);
+  for(const f of fields){ if(f.tagName !== "SELECT") f.value = f.value.trim(); }
+  const bad = fields.find(f => !f.checkValidity());
+  if(bad){ bad.reportValidity(); bad.focus(); throw null; }
+  const data = { mode: $('[name="mode"]:checked', form).value, types: readTypes(form) };
+  ["titre","e1_tel","e1_email","e2_tel","e2_email","organisme","adresse","enc_pro_nom","enc_pro_tel"]
+    .forEach(k => { const el = $(`[name="${k}"]`, form); data[k] = el ? el.value.trim() : ""; });
+  const s1 = $('select[name="e1_id"]', form), s2 = $('select[name="e2_id"]', form);
+  if(s1){ data.e1_id = s1.value; const o = s1.selectedOptions[0]; if(o && o.dataset.pris) throw new Error(`${o.dataset.nom} est déjà engagé(e) dans un autre SFE.`); }
+  if(data.mode === "Binôme"){
+    if(!s2) throw new Error("Aucun binôme disponible dans la liste. Choisissez « Monôme » ou contactez le Comité des SFE.");
+    data.e2_id = s2.value;
+    const o = s2.selectedOptions[0];
+    if(o && o.dataset.pris) throw new Error(prisText(o));
+    if(s1 && s1.value === s2.value) throw new Error("L'étudiant 2 doit être différent de l'étudiant 1.");
+    if(data.e1_email.toLowerCase() === data.e2_email.toLowerCase())
+      throw new Error("En binôme, les deux étudiants doivent avoir des emails différents (sinon choisissez « Monôme »).");
+    data.e2_nom = o ? o.dataset.nom : "";
+  } else { data.e2_id = ""; data.e2_tel = data.e1_tel; data.e2_email = data.e1_email; }
+  if(!data.types.length) throw new Error("Veuillez cocher au moins un type de projet à réaliser.");
+  const file = $('input[type=file]', form).files[0];
+  let pdf = null;
+  if(file){
+    if(!/\.pdf$/i.test(file.name) && file.type !== "application/pdf") throw new Error("Le fichier doit être au format PDF.");
+    if(file.size > MAX_PDF) throw new Error("Le fichier PDF dépasse 6 Mo. Compressez-le puis réessayez.");
+    pdf = { name: file.name, data: await fileToB64(file) };
+  } else if(requirePdf) throw new Error("Veuillez joindre la demande de stage signée par l'organisme d'accueil (PDF) : cette pièce est obligatoire.");
+  return { data, pdf };
+}
+function collectEns(form){
+  $(".err-box", form).classList.remove("on");
+  const fields = visibleRequired(form);
+  for(const f of fields){ f.value = f.value.trim(); }
+  const bad = fields.find(f => !f.checkValidity());
+  if(bad){ bad.reportValidity(); bad.focus(); throw null; }
+  const nomEl = $('[name="nom"]', form);
+  const data = { nom: nomEl ? nomEl.value : "", tel: $('[name="tel"]', form).value, email: $('[name="email"]', form).value, types: readTypes(form) };
+  if(!data.types.length) throw new Error("Veuillez cocher au moins un type de projet à encadrer.");
+  return data;
+}
+
+function successModal(title, rows, res){
+  openModal(`<div class="success">
+    <div class="check"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>
+    <h2>${res.updated ? "Vos données ont été mises à jour" : "Vos données ont été enregistrées avec succès"}</h2>
+    <p class="muted" style="margin:0">${esc(title)}</p>
+    <div class="recap-list">
+      <div><b>N° d'enregistrement :</b> ${esc(res.id)}</div>
+      <div><b>Date et heure :</b> ${esc(fmtDate(res.date))}</div>
+      ${rows.map(([k, v]) => `<div><b>${esc(k)} :</b> ${esc(v)}</div>`).join("")}
+    </div>
+    <p class="muted" style="font-size:14.5px">Conservez votre numéro d'enregistrement. Le Comité des SFE vous communiquera l'encadrant académique affecté.</p>
+    <button class="btn" onclick="closeModal()">Fermer</button></div>`);
+}
+function comiteNote(formId, boxId){
+  $("#" + boxId).innerHTML = "";
+  $("#" + formId).innerHTML = `<p class="note">Vous êtes connecté(e) en tant que <b>Comité des SFE</b>. Cette fiche est remplie par chaque personne avec son numéro de CIN.
+    Pour consulter ou modifier les dépôts, ou gérer les listes de CIN, utilisez l'onglet <a href="#comite" data-go="comite">Comité des SFE</a>.</p>`;
+}
+function cinFailed(ex){
+  toast(ex.message, true);
+  if(/Code d'accès|ne figure plus/.test(ex.message)) $("#logoutBtn").click();
+}
+
+/* Formulaire étudiant */
+let meEtu = null;
+async function loadMeEtudiant(){
+  const form = $("#formEtudiant");
+  if(!meEtu) form.innerHTML = '<p class="muted">Chargement de vos informations…</p>';
+  try{
+    meEtu = await api("me", { role: "etudiant", code: session.code });
+    session.who = fullName(meEtu.etudiant); refreshChrome(); renderFormEtudiant();
+  }catch(ex){ form.innerHTML = `<p class="err-box on">${esc(ex.message)}</p>`; cinFailed(ex); }
+}
+function renderFormEtudiant(){
+  const r = meEtu, me = r.etudiant, p = orient(r.projet, me.id);
+  let banner = `<p class="note">👋 Bonjour <b>${esc(fullName(me))}</b>.`;
+  if(p){
+    banner += ` Votre SFE a été déposé le ${esc(fmtDate(p.date_saisie))}${p.mode === "Monôme" ? " (monôme)" : ` avec <b>${esc(p.e2_nom)}</b>`}. Vous pouvez mettre à jour la fiche ci-dessous.`;
+    if(r.encadrant) banner += `<br>✅ Encadrant académique affecté : <b>${esc(r.encadrant)}</b>.`;
+  } else banner += " Vos nom et prénom sont déjà renseignés : choisissez votre binôme et complétez la fiche.";
+  $("#meEtudiant").innerHTML = banner + "</p>";
+  const form = $("#formEtudiant");
+  form.innerHTML = projetFormHTML("st", p || {}, { me, students: r.partenaires, edit: !!p });
+  bindProjetForm(form);
+}
+$("#formEtudiant").addEventListener("submit", async e => {
+  e.preventDefault();
+  if(!meEtu) return;
+  const form = e.currentTarget, btn = $('button[type=submit]', form);
+  let payload;
+  try{ payload = await collectProjet(form, !(meEtu.projet && meEtu.projet.pdf_id)); }catch(ex){ if(ex) fail(form, ex.message); return; }
+  busy(btn, true);
+  try{
+    const res = await api("submitProjet", { code: session.code, ...payload });
+    const d = payload.data, myName = fullName(meEtu.etudiant);
+    successModal("Stage de fin d'études — promotion " + PROMO, [
+      ["Titre", d.titre], ["Mode", d.mode],
+      ["Étudiant(s)", d.mode === "Monôme" ? myName : myName + " & " + d.e2_nom],
+      ["Organisme d'accueil", d.organisme], ["Type(s) de projet", d.types.join(", ")],
+      ["Demande de stage", payload.pdf ? payload.pdf.name : (meEtu.projet && meEtu.projet.pdf_nom) || "—"]], res);
+    loadMeEtudiant();
+  }catch(ex){ fail(form, ex.message); if(/déjà été choisi/.test(ex.message)) loadMeEtudiant(); }
+  finally{ busy(btn, false); }
+});
+
+/* Formulaire enseignant */
+let meEns = null;
+async function loadMeEnseignant(){
+  const form = $("#formEnseignant");
+  if(!meEns) form.innerHTML = '<p class="muted">Chargement de vos informations…</p>';
+  try{
+    meEns = await api("me", { role: "enseignant", code: session.code });
+    session.who = fullName(meEns.enseignant); refreshChrome();
+    const f = meEns.fiche;
+    $("#meEnseignant").innerHTML = `<p class="note">👋 Bonjour <b>${esc(fullName(meEns.enseignant))}</b>. ${f
+      ? `Votre fiche a été enregistrée le ${esc(fmtDate(f.date_saisie))}${meEns.nbProjets ? ` · projets qui vous sont affectés : <b>${meEns.nbProjets}</b>` : ""}. Vous pouvez la mettre à jour.`
+      : "Vos nom et prénom sont déjà renseignés : complétez vos coordonnées et vos choix."}</p>`;
+    form.innerHTML = enseignantFormHTML("en", f || {}, { me: meEns.enseignant, edit: !!f });
+  }catch(ex){ form.innerHTML = `<p class="err-box on">${esc(ex.message)}</p>`; cinFailed(ex); }
+}
+$("#formEnseignant").addEventListener("submit", async e => {
+  e.preventDefault();
+  if(!meEns) return;
+  const form = e.currentTarget, btn = $('button[type=submit]', form);
+  let data;
+  try{ data = collectEns(form); }catch(ex){ if(ex) fail(form, ex.message); return; }
+  busy(btn, true);
+  try{
+    const res = await api("submitEnseignant", { code: session.code, data });
+    successModal("Encadrant académique — promotion " + PROMO, [
+      ["Nom et prénom", fullName(meEns.enseignant)], ["Téléphone", data.tel], ["Email", data.email],
+      ["Type(s) de projet à encadrer", data.types.join(", ")]], res);
+    loadMeEnseignant();
+  }catch(ex){ fail(form, ex.message); }
+  finally{ busy(btn, false); }
+});
+
+/* ------------------------------ Comité des SFE --------------------------- */
+const state = { projets: [], enseignants: [], listeEtudiants: [], listeEnseignants: [], pending: {}, loading: false };
+const ensById = id => state.enseignants.find(e => e.id === id);
+const compatible = (p, e) => { const pt = splitTypes(p.types); return splitTypes(e.types).some(t => pt.includes(t)); };
+const etudiants = p => p.mode === "Monôme" ? p.e1_nom : `${p.e1_nom} & ${p.e2_nom}`;
+const chips = s => splitTypes(s).map(t => `<span class="chip">${esc(t)}</span>`).join("");
+const loadOf = id => state.projets.filter(p => (state.pending[p.id] ?? p.encadrant_id) === id).length;
+
+async function loadAll(){
+  if(state.loading) return; state.loading = true;
+  const btn = $("#refreshBtn"); busy(btn, true, "Chargement…");
+  try{
+    const r = await api("listAll", { code: session.code });
+    state.projets = (r.projets || []).sort((a, b) => String(b.date_saisie).localeCompare(String(a.date_saisie)));
+    state.enseignants = (r.enseignants || []).sort((a, b) => String(a.nom).localeCompare(String(b.nom), "fr"));
+    state.listeEtudiants = r.listeEtudiants || []; state.listeEnseignants = r.listeEnseignants || [];
+    state.pending = {};
+    renderComite();
+  }catch(ex){
+    toast(ex.message, true);
+    if(/Code d'accès/.test(ex.message)){ $("#logoutBtn").click(); }
+  }finally{ state.loading = false; busy(btn, false); }
+}
+
+function renderComite(){
+  const P = state.projets, E = state.enseignants;
+  const aff = P.filter(p => p.encadrant_id && ensById(p.encadrant_id)).length;
+  $("#cProjets").textContent = P.length; $("#cEns").textContent = E.length;
+  $("#cAff").textContent = aff; $("#cNon").textContent = P.length - aff;
+  $("#nProjets").textContent = P.length; $("#nEns").textContent = E.length;
+  renderProjets(); renderEns(); renderAff(); renderRecap(); renderAffStats(); renderListes();
+}
+
+/* ---------- Listes d'accès (CIN) ---------- */
+let listeKind = "etudiants";
+const listeOf = k => k === "enseignants" ? state.listeEnseignants : state.listeEtudiants;
+const projOfStudent = id => state.projets.find(p => p.e1_id === id || p.e2_id === id);
+function renderListes(){
+  $("#nLE").textContent = state.listeEtudiants.length; $("#nLT").textContent = state.listeEnseignants.length;
+  const ens = listeKind === "enseignants", q = $("#listeSearch").value.trim().toLowerCase();
+  const L = listeOf(listeKind).slice().sort(byName).filter(s => !q || [s.nom, s.prenom, s.cin].join(" ").toLowerCase().includes(q));
+  const status = s => {
+    if(ens){ const f = state.enseignants.find(e => e.liste_id === s.id);
+      return f ? `<span class="ok-badge">✔ Fiche remplie</span><small>${state.projets.filter(p => p.encadrant_id === f.id).length} projet(s) affecté(s)</small>` : '<span class="no-badge">Fiche non remplie</span>'; }
+    const p = projOfStudent(s.id); if(!p) return '<span class="no-badge">SFE non déposé</span>';
+    const partner = p.mode === "Monôme" ? "monôme" : "binôme : " + (p.e1_id === s.id ? p.e2_nom : p.e1_nom);
+    return `<span class="ok-badge">✔ SFE déposé (N° ${seqOf(p)})</span><small>${esc(partner)}</small>`;
+  };
+  $("#tblListe").innerHTML = `<thead><tr><th>N°</th><th>Nom</th><th>Prénom</th><th>N° CIN (code d'accès)</th><th>${ens ? "Fiche enseignant" : "État du dépôt"}</th><th></th></tr></thead><tbody>
+    ${L.length ? L.map((s, i) => `<tr><td>${i + 1}</td><td><b>${esc(s.nom)}</b></td><td>${esc(s.prenom)}</td><td class="nowrap">${esc(s.cin)}</td>
+      <td>${status(s)}</td><td><button class="btn danger sm" data-dell="${esc(s.id)}" title="Retirer de la liste">🗑</button></td></tr>`).join("")
+    : `<tr><td colspan="6" class="empty">${listeOf(listeKind).length ? "Aucun résultat." : `Aucun ${ens ? "enseignant" : "étudiant"} dans la liste. Collez la liste ci-dessus puis cliquez sur « Ajouter ».`}</td></tr>`}</tbody>`;
+}
+$$('[name="listeKind"]').forEach(r => r.addEventListener("change", () => { listeKind = $('[name="listeKind"]:checked').value; renderListes(); }));
+$("#listeSearch").addEventListener("input", renderListes);
+function parseListe(txt){
+  const rows = [], bad = [];
+  String(txt).split(/\r?\n/).forEach((line, i) => {
+    if(!line.trim()) return;
+    const cols = line.split(/[;\t,]/).map(c => c.trim().replace(/^"|"$/g, "").trim()).filter(c => c !== "");
+    const ci = cols.map(c => c.replace(/\s/g, "")).findIndex(c => /^\d{6,8}$/.test(c));
+    if(ci < 0){ if(!(i === 0 && /cin/i.test(line))) bad.push(i + 1); return; }
+    const cin = cols[ci].replace(/\s/g, "").padStart(8, "0"), rest = cols.filter((_, k) => k !== ci);
+    if(!rest.length){ bad.push(i + 1); return; }
+    let nom = rest[0], prenom = rest.slice(1).join(" ");
+    if(rest.length === 1){ const w = rest[0].split(/\s+/); nom = w[0]; prenom = w.slice(1).join(" "); }
+    rows.push({ nom, prenom, cin });
+  });
+  return { rows, bad };
+}
+$("#listeImportBtn").addEventListener("click", async () => {
+  const err = $("#listeErr"), btn = $("#listeImportBtn"); err.classList.remove("on");
+  const { rows, bad } = parseListe($("#listePaste").value);
+  if(!rows.length){ err.textContent = "Aucune ligne valide. Format attendu : NOM ; Prénom ; N° CIN (8 chiffres)."; err.classList.add("on"); return; }
+  const dup = rows.map(r => r.cin).filter((c, i, a) => a.indexOf(c) !== i);
+  if(dup.length){ err.textContent = "CIN en double dans la saisie : " + [...new Set(dup)].join(", "); err.classList.add("on"); return; }
+  const otherList = listeOf(listeKind === "enseignants" ? "etudiants" : "enseignants");
+  const clash = rows.filter(r => otherList.some(s => s.cin === r.cin)).map(r => r.cin);
+  if(clash.length){ err.textContent = `CIN déjà présent(s) dans la liste des ${listeKind === "enseignants" ? "étudiants" : "enseignants"} : ${clash.join(", ")}`; err.classList.add("on"); return; }
+  busy(btn, true);
+  try{
+    const r = await api("importListe", { code: session.code, kind: listeKind, rows });
+    $("#listePaste").value = "";
+    toast(`✔ ${r.added} ajout(s), ${r.updated} mise(s) à jour${bad.length ? ` — ${bad.length} ligne(s) ignorée(s) (n° ${bad.join(", ")})` : ""}.`, bad.length > 0);
+    await loadAll();
+  }catch(ex){ err.textContent = ex.message; err.classList.add("on"); }
+  finally{ busy(btn, false); }
+});
+$("#listeFile").addEventListener("change", e => {
+  const f = e.target.files[0]; if(!f) return;
+  const rd = enc => new Promise(res => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.readAsText(f, enc); });
+  rd("utf-8").then(t => /\uFFFD/.test(t) ? rd("windows-1252") : t).then(t => {
+    $("#listePaste").value = t.replace(/^\uFEFF/, ""); e.target.value = "";
+    toast("Fichier chargé : vérifiez la liste puis cliquez sur « Ajouter / mettre à jour la liste ».");
+  });
+});
+$("#listeCsvBtn").addEventListener("click", () => csv(`SFE_GC_ISET_RADES_liste_${listeKind}_${PROMO}.csv`, ["Nom", "Prénom", "N° CIN"],
+  listeOf(listeKind).slice().sort(byName).map(s => [s.nom, s.prenom, s.cin])));
+$("#tblListe").addEventListener("click", async e => {
+  const b = e.target.closest("[data-dell]"); if(!b) return;
+  const s = listeOf(listeKind).find(x => x.id === b.dataset.dell); if(!s) return;
+  const p = listeKind === "etudiants" ? projOfStudent(s.id) : null;
+  if(!(await confirmBox(`Retirer « ${fullName(s)} » (CIN ${s.cin}) de la liste ? Cette personne ne pourra plus accéder à son onglet.${p ? " Son SFE déjà déposé est conservé." : ""}`, "Retirer"))) return;
+  try{ await api("deleteListe", { code: session.code, kind: listeKind, id: s.id }); toast("Retiré(e) de la liste."); loadAll(); }
+  catch(ex){ toast(ex.message, true); }
+});
+
+const seqOf = p => state.projets.length - state.projets.indexOf(p);   // N° d'ordre de dépôt
+let typeFilter = "";
+
+function projetRow(p){
+  return `<tr>
+      <td class="nowrap"><b>${seqOf(p)}</b><small>${esc(p.id)}</small></td>
+      <td class="nowrap">${esc(fmtDate(p.date_saisie))}${p.date_modif ? `<small>modifié le ${esc(fmtDate(p.date_modif))}</small>` : ""}</td>
+      <td style="min-width:220px"><b>${esc(p.titre)}</b></td>
+      <td>${esc(p.mode)}</td>
+      <td style="min-width:170px">${esc(p.e1_nom)}<small>${esc(p.e1_tel)}</small><small>${esc(p.e1_email)}</small></td>
+      <td style="min-width:170px">${p.mode === "Monôme" ? '<small>— (monôme)</small>' : `${esc(p.e2_nom)}<small>${esc(p.e2_tel)}</small><small>${esc(p.e2_email)}</small>`}</td>
+      <td style="min-width:150px">${esc(p.organisme)}</td>
+      <td style="min-width:170px"><small>${esc(p.adresse)}</small></td>
+      <td style="min-width:160px">${esc(p.enc_pro_nom)}<small>${esc(p.enc_pro_tel)}</small></td>
+      <td style="min-width:190px">${chips(p.types)}</td>
+      <td>${p.pdf_id ? `<button class="btn ghost sm" data-pdf="${esc(p.id)}">⬇ PDF</button>` : '<span class="no-badge">Aucun</span>'}</td>
+      <td class="nowrap"><button class="btn ghost sm" data-editp="${esc(p.id)}">✎ Modifier</button> <button class="btn danger sm" data-delp="${esc(p.id)}">🗑</button></td>
+    </tr>`;
+}
+
+function renderTypeFilter(){
+  const count = t => state.projets.filter(p => splitTypes(p.types).includes(t)).length;
+  $("#typeFilter").innerHTML = `<button data-tf="" class="${typeFilter ? "" : "on"}">Tous les types<b>${state.projets.length}</b></button>` +
+    TYPES.map(t => `<button data-tf="${esc(t)}" class="${typeFilter === t ? "on" : ""}">${esc(t)}<b>${count(t)}</b></button>`).join("");
+}
+$("#typeFilter").addEventListener("click", e => {
+  const b = e.target.closest("[data-tf]"); if(!b) return;
+  typeFilter = b.dataset.tf; renderTypeFilter(); renderProjets();
+});
+
+function renderProjets(){
+  renderTypeFilter();
+  const q = $("#searchProjets").value.trim().toLowerCase(), sort = $("#sortProjets").value;
+  let rows = state.projets.filter(p => (!q || Object.values(p).join(" ").toLowerCase().includes(q))
+    && (!typeFilter || splitTypes(p.types).includes(typeFilter)));
+  const cmp = {
+    recent: (a, b) => String(b.date_saisie).localeCompare(String(a.date_saisie)),
+    ancien: (a, b) => String(a.date_saisie).localeCompare(String(b.date_saisie)),
+    titre: (a, b) => String(a.titre).localeCompare(String(b.titre), "fr"),
+    organisme: (a, b) => String(a.organisme).localeCompare(String(b.organisme), "fr"),
+    type: (a, b) => String(a.date_saisie).localeCompare(String(b.date_saisie))
+  }[sort];
+  rows = rows.slice().sort(cmp);
+  const head = `<thead><tr><th>N°</th><th>Date & heure de saisie</th><th>Titre du stage</th><th>Mode</th><th>Étudiant 1</th><th>Étudiant 2</th>
+    <th>Organisme d'accueil</th><th>Adresse</th><th>Encadrant professionnel</th><th>Type(s) de projet</th><th>Demande de stage</th><th>Actions</th></tr></thead>`;
+  let body;
+  if(!rows.length){
+    body = `<tr><td colspan="12" class="empty">${state.projets.length ? "Aucun projet ne correspond à la recherche ou au filtre." : "Aucun projet déposé pour le moment."}</td></tr>`;
+  } else if(sort === "type"){
+    // Regroupement par type : un projet ayant plusieurs types apparaît dans chacun de ses groupes
+    body = TYPES.filter(t => !typeFilter || t === typeFilter).map(t => {
+      const g = rows.filter(p => splitTypes(p.types).includes(t));
+      return g.length ? `<tr class="group"><td colspan="12">${esc(t)} — ${g.length} projet${g.length > 1 ? "s" : ""}</td></tr>` + g.map(projetRow).join("") : "";
+    }).join("");
+  } else body = rows.map(projetRow).join("");
+  $("#tblProjets").innerHTML = head + `<tbody>${body}</tbody>`;
+}
+$("#searchProjets").addEventListener("input", renderProjets);
+$("#sortProjets").addEventListener("change", renderProjets);
+
+
+function renderEns(){
+  const E = state.enseignants;
+  $("#tblEns").innerHTML = `<thead><tr><th>Date & heure de saisie</th><th>Nom et prénom</th><th>Téléphone</th><th>Email</th><th>Type(s) de projet à encadrer</th><th>Projets affectés</th><th>Actions</th></tr></thead><tbody>
+    ${E.length ? E.map(e => `<tr>
+      <td class="nowrap">${esc(fmtDate(e.date_saisie))}${e.date_modif ? `<small>modifié le ${esc(fmtDate(e.date_modif))}</small>` : ""}</td>
+      <td><b>${esc(e.nom)}</b></td><td class="nowrap">${esc(e.tel)}</td><td>${esc(e.email)}</td>
+      <td style="min-width:220px">${chips(e.types)}</td>
+      <td><span class="pill">${state.projets.filter(p => p.encadrant_id === e.id).length}</span></td>
+      <td class="nowrap"><button class="btn ghost sm" data-edite="${esc(e.id)}">✎ Modifier</button> <button class="btn danger sm" data-dele="${esc(e.id)}">🗑</button></td>
+    </tr>`).join("") : `<tr><td colspan="7" class="empty">Aucun enseignant inscrit pour le moment.</td></tr>`}</tbody>`;
+}
+
+function renderAff(){
+  const P = state.projets, E = state.enseignants, all = $("#showAll").checked;
+  if(!P.length){ $("#tblAff").innerHTML = `<tbody><tr><td class="empty">Aucun projet à affecter.</td></tr></tbody>`; return; }
+  $("#tblAff").innerHTML = `<thead><tr><th>Titre du projet</th><th>Étudiant(s)</th><th>Type(s) de projet</th><th>Encadrant académique</th><th>État</th></tr></thead><tbody>
+    ${P.map(p => {
+      const cur = state.pending[p.id] ?? p.encadrant_id ?? "";
+      const comp = E.filter(e => compatible(p, e)), other = E.filter(e => !compatible(p, e));
+      const opt = (e, star) => `<option value="${esc(e.id)}" ${e.id === cur ? "selected" : ""}>${star ? "★ " : ""}${esc(e.nom)} (${loadOf(e.id)} projet${loadOf(e.id) > 1 ? "s" : ""})</option>`;
+      const curOther = cur && !comp.some(e => e.id === cur) ? ensById(cur) : null;
+      const changed = p.id in state.pending && state.pending[p.id] !== (p.encadrant_id || "");
+      return `<tr>
+        <td style="min-width:220px"><b>${esc(p.titre)}</b></td>
+        <td style="min-width:160px">${esc(etudiants(p))}</td>
+        <td style="min-width:190px">${chips(p.types)}</td>
+        <td><select class="assign ${changed ? "changed" : ""}" data-aff="${esc(p.id)}">
+          <option value="">— Non affecté —</option>
+          ${comp.length ? `<optgroup label="Compatibles">${comp.map(e => opt(e, true)).join("")}</optgroup>` : ""}
+          ${all && other.length ? `<optgroup label="Autres enseignants">${other.map(e => opt(e, false)).join("")}</optgroup>`
+            : curOther ? `<optgroup label="Autres enseignants">${opt(curOther, false)}</optgroup>` : ""}
+        </select>${!comp.length ? '<small class="muted">Aucun enseignant compatible inscrit</small>' : ""}</td>
+        <td class="nowrap">${changed ? '<span class="no-badge">● À enregistrer</span>' : p.encadrant_id && ensById(p.encadrant_id) ? '<span class="ok-badge">✔ Affecté</span>' : '<span class="muted">—</span>'}</td>
+      </tr>`; }).join("")}</tbody>`;
+}
+$("#showAll").addEventListener("change", renderAff);
+$("#tblAff").addEventListener("change", e => {
+  const s = e.target.closest("select[data-aff]"); if(!s) return;
+  state.pending[s.dataset.aff] = s.value; renderAff();
+});
+$("#autoBtn").addEventListener("click", () => {
+  let n = 0;
+  state.projets.forEach(p => {
+    const cur = state.pending[p.id] ?? p.encadrant_id;
+    if(cur && ensById(cur)) return;
+    const comp = state.enseignants.filter(e => compatible(p, e));
+    if(!comp.length) return;
+    comp.sort((a, b) => loadOf(a.id) - loadOf(b.id) || a.nom.localeCompare(b.nom, "fr"));
+    state.pending[p.id] = comp[0].id; n++;
+  });
+  renderAff();
+  toast(n ? `${n} affectation(s) proposée(s) — vérifiez puis cliquez sur « Enregistrer les affectations ».` : "Aucune proposition possible (projets déjà affectés ou aucun enseignant compatible).");
+});
+$("#saveAffBtn").addEventListener("click", async () => {
+  const list = Object.entries(state.pending).filter(([id, eid]) => {
+    const p = state.projets.find(x => x.id === id); return p && (p.encadrant_id || "") !== eid;
+  }).map(([id, encadrant_id]) => ({ id, encadrant_id }));
+  if(!list.length){ toast("Aucune modification d'affectation à enregistrer."); return; }
+  const btn = $("#saveAffBtn"); busy(btn, true);
+  try{
+    const r = await api("affecter", { code: session.code, assignments: list });
+    await loadAll();
+    toast(`✔ ${r.changed} affectation(s) enregistrée(s) — voir le récapitulatif et les lettres dans l'onglet « Affectation SFE ».`);
+  }catch(ex){ toast(ex.message, true); }
+  finally{ busy(btn, false); }
+});
+
+/* ------------------------------ Affectation SFE --------------------------- */
+const isAffected = p => p.encadrant_id && ensById(p.encadrant_id);
+function recapRows(){
+  return state.projets.filter(isAffected)
+    .sort((a, b) => ensById(a.encadrant_id).nom.localeCompare(ensById(b.encadrant_id).nom, "fr") || seqOf(a) - seqOf(b));
+}
+const recapSel = new Set();
+function letterTargets(){ const R = recapRows(); return recapSel.size ? R.filter(p => recapSel.has(p.id)) : R; }
+function updateSelInfo(){
+  const R = recapRows();
+  $("#selInfo").textContent = recapSel.size ? `${recapSel.size} lettre(s) sélectionnée(s)` : `Toutes les lettres (${R.length})`;
+  const all = $("#selAll"); if(all){ all.checked = R.length > 0 && recapSel.size === R.length; all.indeterminate = recapSel.size > 0 && recapSel.size < R.length; }
+}
+function renderRecap(){
+  const R = recapRows();
+  [...recapSel].forEach(id => { if(!R.some(p => p.id === id)) recapSel.delete(id); });
+  $("#nRecap").textContent = R.length;
+  $("#tblRecap").innerHTML = `<thead><tr><th class="no-print"><input type="checkbox" id="selAll" title="Tout sélectionner" style="width:17px;height:17px;accent-color:var(--accent)"></th><th>N°</th><th>Titre du projet</th><th>Nom et prénom des étudiants</th><th>Encadrant académique</th><th>Encadrant professionnel</th><th class="no-print">Lettre d'affectation</th></tr></thead><tbody>
+    ${R.length ? R.map((p, i) => { const e = ensById(p.encadrant_id); return `<tr>
+      <td class="no-print"><input type="checkbox" data-sel="${esc(p.id)}" ${recapSel.has(p.id) ? "checked" : ""} style="width:17px;height:17px;accent-color:var(--accent)"></td>
+      <td>${i + 1}</td><td style="min-width:240px"><b>${esc(p.titre)}</b><small>${esc(p.organisme)}</small></td>
+      <td style="min-width:180px">${esc(p.e1_nom)}${p.mode === "Monôme" ? " <small>(monôme)</small>" : "<br>" + esc(p.e2_nom)}</td>
+      <td style="min-width:170px"><b>${esc(e.nom)}</b><small>${esc(e.tel)} · ${esc(e.email)}</small></td>
+      <td style="min-width:170px">${esc(p.enc_pro_nom)}<small>${esc(p.enc_pro_tel)}</small></td>
+      <td class="no-print"><div class="letter-btns">
+        <button class="btn accent sm" data-lpdf="${esc(p.id)}" title="Télécharger la lettre au format PDF">📄 PDF</button>
+        <button class="btn ghost sm" data-lword="${esc(p.id)}" title="Télécharger la lettre au format Word">📝 Word</button>
+        <button class="btn ghost sm" data-lprint="${esc(p.id)}" title="Imprimer la lettre">🖨 Imprimer</button>
+      </div></td></tr>`; }).join("")
+    : `<tr><td colspan="7" class="empty">Aucune affectation enregistrée pour le moment. Affectez les projets depuis l'onglet « Comité des SFE ».</td></tr>`}</tbody>`;
+  updateSelInfo();
+}
+$("#tblRecap").addEventListener("change", e => {
+  if(e.target.id === "selAll"){ recapSel.clear(); if(e.target.checked) recapRows().forEach(p => recapSel.add(p.id)); $$("[data-sel]", $("#tblRecap")).forEach(c => c.checked = e.target.checked); }
+  else if(e.target.dataset.sel){ e.target.checked ? recapSel.add(e.target.dataset.sel) : recapSel.delete(e.target.dataset.sel); }
+  updateSelInfo();
+});
+
+function renderAffStats(){
+  const P = state.projets, E = state.enseignants;
+  const A = P.filter(isAffected), load = id => P.filter(p => p.encadrant_id === id).length;
+  const chosen = E.filter(e => load(e.id) > 0), notChosen = E.filter(e => load(e.id) === 0);
+  $("#aAff").textContent = A.length;
+  $("#aNon").textContent = P.length - A.length;
+  $("#aEnsChoisis").textContent = chosen.length;
+  $("#aEnsNon").textContent = notChosen.length;
+  $("#aTaux").textContent = (P.length ? Math.round(A.length / P.length * 100) : 0) + " %";
+  $("#aMoy").textContent = chosen.length ? (A.length / chosen.length).toFixed(1).replace(".", ",") : "0";
+  $("#aMax").textContent = E.length ? Math.max(0, ...E.map(e => load(e.id))) : 0;
+  $("#aEtud").textContent = A.reduce((s, p) => s + (p.mode === "Monôme" ? 1 : 2), 0);
+  const maxL = Math.max(1, ...E.map(e => load(e.id)));
+  $("#barsCharge").innerHTML = E.length ? E.slice().sort((a, b) => load(b.id) - load(a.id) || a.nom.localeCompare(b.nom, "fr"))
+    .map(e => `<div class="bar"><span>${esc(e.nom)}</span><div class="t"><i style="width:${load(e.id) / maxL * 100}%"></i></div><em>${load(e.id)}</em></div>`).join("")
+    : '<p class="muted">Aucun enseignant inscrit.</p>';
+  $("#barsTypeAff").innerHTML = TYPES.map(t => {
+    const tot = P.filter(p => splitTypes(p.types).includes(t)).length, aff = A.filter(p => splitTypes(p.types).includes(t)).length;
+    return `<div class="bar"><span>${esc(t)}</span><div class="t"><i style="width:${tot ? aff / tot * 100 : 0}%"></i></div><em>${aff}/${tot}</em></div>`;
+  }).join("");
+  const nonA = P.filter(p => !isAffected(p));
+  $("#listNonAff").innerHTML = nonA.length ? nonA.map(p => `<span title="${esc(p.titre)}">N° ${seqOf(p)} · ${esc(etudiants(p))}</span>`).join("") : '<span class="ok-badge">✔ Tous les projets sont affectés</span>';
+  $("#listEnsNon").innerHTML = notChosen.length ? notChosen.map(e => `<span>${esc(e.nom)}</span>`).join("") : '<span class="ok-badge">✔ Tous les enseignants encadrent au moins un projet</span>';
+}
+
+/* ---------- Paramètres de la lettre ---------- */
+let lettreCfg = { ...DEFAULT_CFG };
+function fillCfgForm(){ Object.keys(DEFAULT_CFG).forEach(k => $("#cfg_" + k).value = lettreCfg[k] ?? ""); }
+function readCfgForm(){ const c = {}; Object.keys(DEFAULT_CFG).forEach(k => c[k] = $("#cfg_" + k).value.trim() || DEFAULT_CFG[k]); return c; }
+async function loadCfg(){
+  try{ const r = await api("getConfig", { code: session.code }); lettreCfg = r.config; fillCfgForm(); }
+  catch(ex){ toast(ex.message, true); }
+}
+$("#saveCfgBtn").addEventListener("click", async () => {
+  const btn = $("#saveCfgBtn"); busy(btn, true);
+  try{ const r = await api("setConfig", { code: session.code, config: readCfgForm() }); lettreCfg = r.config; fillCfgForm(); toast("✔ Paramètres de la lettre enregistrés."); }
+  catch(ex){ toast(ex.message, true); } finally{ busy(btn, false); }
+});
+fillCfgForm();
+
+/* ---------- Contenu de la lettre d'affectation ---------- */
+const nb = s => String(s || "").replace(/ /g, "\u00a0");   // espaces insécables (numéros)
+function letterModel(p){
+  const c = readCfgForm(), e = ensById(p.encadrant_id) || {}, mono = p.mode === "Monôme";
+  const today = new Date().toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" });
+  const n = String(seqOf(p)).padStart(3, "0");
+  return {
+    n, file: `Lettre_affectation_SFE_${n}_${String(p.e1_nom).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "_").slice(0, 30)}`,
+    entete: c.entete.split("\n").map(s => s.trim()).filter(Boolean),
+    ref: `Réf. : SFE-GC/${PROMO}/${n}`,
+    lieuDate: `${c.ville}, le ${today}`,
+    dest: [`À l'attention de ${p.enc_pro_nom}`, "Encadrant professionnel", p.organisme, p.adresse].filter(Boolean),
+    titre: "LETTRE D'AFFECTATION",
+    objet: `Objet : Affectation ${mono ? "d'un(e) étudiant(e)" : "de deux étudiant(e)s"} pour le stage de fin d'études — promotion ${PROMO}`,
+    intro: "Madame, Monsieur,",
+    p1: mono
+      ? `Nous avons l'honneur de vous informer que l'étudiant(e) désigné(e) ci-dessous, inscrit(e) en ${c.niveau}, est affecté(e) à votre organisme pour y réaliser son projet de fin d'études, selon les modalités suivantes :`
+      : `Nous avons l'honneur de vous informer que les deux étudiant(e)s désigné(e)s ci-dessous, inscrit(e)s en ${c.niveau}, sont affecté(e)s à votre organisme pour y réaliser leur projet de fin d'études, selon les modalités suivantes :`,
+    kv: [
+      ["Titre du stage", p.titre],
+      [mono ? "Étudiant(e)" : "Étudiant(e) 1", p.e1_nom],
+      ...(mono ? [] : [["Étudiant(e) 2", p.e2_nom]]),
+      ["Période du stage", `du ${c.periode_debut} au ${c.periode_fin}`],
+      ["Encadrant académique", [e.nom, e.tel ? "Tél\u00a0: " + nb(e.tel) : ""].filter(Boolean).join(" — ")],
+      ["Encadrant professionnel", [p.enc_pro_nom, p.enc_pro_tel ? "Tél\u00a0: " + nb(p.enc_pro_tel) : ""].filter(Boolean).join(" — ")],
+      ["Type(s) de projet", splitTypes(p.types).join(", ")]
+    ],
+    p2: `${mono ? "L'étudiant(e) peut" : "Les étudiant(e)s peuvent"} dès à présent commencer ${mono ? "son" : "leur"} projet au sein de votre organisme, sous la direction conjointe des encadrants désignés ci-dessus.`,
+    p3: `En cas de besoin, l'encadrant professionnel peut contacter ${c.responsable} (Tél\u00a0: ${nb(c.responsable_tel)}), responsable de cette formation.`,
+    p4: "Nous vous remercions vivement pour votre précieuse collaboration et pour l'accueil réservé à nos étudiants, et vous prions d'agréer, Madame, Monsieur, l'expression de nos salutations distinguées.",
+    sign: ["Le responsable de la formation", c.responsable],
+    pied: `SFE GC ISET RADES — Stages de fin d'études, Licence en Génie Civil — Contact : ${c.responsable}, Tél : ${c.responsable_tel}`
+  };
+}
+
+/* ---------- Générateur PDF autonome (A4, polices Helvetica standard) ---------- */
+const PW = 595.28, PH = 841.89, ML = 64, MR = 64, MB = 70;
+const mctx = document.createElement("canvas").getContext("2d");
+function tw(s, size, bold){ mctx.font = `${bold ? "bold " : ""}${size}px Helvetica, Arial, sans-serif`; return mctx.measureText(s).width; }
+function wrap(s, size, bold, maxW){
+  const out = [];
+  String(s).split("\n").forEach(par => {
+    let line = "";
+    par.split(/ +/).filter(Boolean).forEach(w => {
+      const test = line ? line + " " + w : w;
+      if(tw(test, size, bold) <= maxW || !line) line = test; else { out.push(line); line = w; }
+    });
+    out.push(line);
+  });
+  return out;
+}
+const WINANSI = { "€":128, "‚":130, "„":132, "…":133, "Œ":140, "‘":145, "’":146, "“":147, "”":148, "•":149, "–":150, "—":151, "™":153, "œ":156, "Ÿ":159 };
+function pdfText(s){
+  let o = "";
+  for(const ch of String(s)){
+    let c = ch.charCodeAt(0);
+    if(WINANSI[ch]) c = WINANSI[ch]; else if(c > 255 || (c >= 128 && c < 160)) c = 63;
+    const x = String.fromCharCode(c);
+    o += (x === "(" || x === ")" || x === "\\") ? "\\" + x : x;
+  }
+  return o;
+}
+class Pdf {
+  constructor(){ this.pages = []; }
+  page(){ this.cur = []; this.pages.push(this.cur); }
+  color(rgb){ return rgb.map(v => (v / 255).toFixed(3)).join(" "); }
+  text(x, y, s, size = 11, bold = false, rgb = [27, 36, 48]){
+    this.cur.push(`BT ${this.color(rgb)} rg /${bold ? "F2" : "F1"} ${size} Tf ${x.toFixed(2)} ${y.toFixed(2)} Td (${pdfText(s)}) Tj ET`);
+  }
+  center(y, s, size, bold, rgb){ this.text((PW - tw(s, size, bold)) / 2, y, s, size, bold, rgb); }
+  right(xr, y, s, size, bold, rgb){ this.text(xr - tw(s, size, bold), y, s, size, bold, rgb); }
+  line(x1, y1, x2, y2, w = 1, rgb = [15, 42, 68]){ this.cur.push(`${this.color(rgb)} RG ${w} w ${x1} ${y1} m ${x2} ${y2} l S`); }
+  rect(x, y, w, h, rgb){ this.cur.push(`${this.color(rgb)} rg ${x} ${y} ${w} ${h} re f`); }
+  bytes(){
+    const objs = [];
+    objs[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+    objs[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+    objs[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+    const kids = [];
+    this.pages.forEach((ops, i) => {
+      const pid = 5 + i * 2, cid = pid + 1, stream = ops.join("\n");
+      kids.push(`${pid} 0 R`);
+      objs[pid] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${cid} 0 R >>`;
+      objs[cid] = `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`;
+    });
+    objs[2] = `<< /Type /Pages /Kids [${kids.join(" ")}] /Count ${kids.length} >>`;
+    let out = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n"; const off = [];
+    for(let i = 1; i < objs.length; i++){ off[i] = out.length; out += `${i} 0 obj\n${objs[i]}\nendobj\n`; }
+    const xref = out.length;
+    out += `xref\n0 ${objs.length}\n0000000000 65535 f \n` + off.slice(1).map(o => String(o).padStart(10, "0") + " 00000 n \n").join("");
+    out += `trailer\n<< /Size ${objs.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+    const b = new Uint8Array(out.length); for(let i = 0; i < out.length; i++) b[i] = out.charCodeAt(i) & 255;
+    return b;
+  }
+}
+const NAVY = [15, 42, 68], ORANGE = [232, 119, 46], GREY = [93, 104, 118];
+function drawLetter(pdf, m){
+  pdf.page();
+  const W = PW - ML - MR; let y = PH - 56;
+  const need = h => { if(y - h < MB){ pdf.page(); y = PH - 60; } };
+  m.entete.forEach((l, i) => { pdf.center(y, l, i === m.entete.length - 1 ? 11.5 : 10, i === m.entete.length - 1, NAVY); y -= 14; });
+  y -= 4; pdf.rect(ML, y, W, 2.2, ORANGE); y -= 26;
+  pdf.text(ML, y, m.ref, 10, false, GREY); pdf.right(PW - MR, y, m.lieuDate, 10.5, false); y -= 30;
+  m.dest.forEach((l, i) => wrap(l, 10.5, i === 0, 230).forEach(s => { pdf.text(PW - MR - 230, y, s, 10.5, i === 0); y -= 14; }));
+  y -= 18;
+  pdf.center(y, m.titre, 15, true, NAVY); y -= 8;
+  const tW = tw(m.titre, 15, true); pdf.line((PW - tW) / 2, y, (PW + tW) / 2, y, 1, ORANGE); y -= 24;
+  wrap(m.objet, 11, true, W).forEach(s => { pdf.text(ML, y, s, 11, true); y -= 15; }); y -= 8;
+  const para = (s, bold) => { wrap(s, 11, bold, W).forEach(l => { need(15); pdf.text(ML, y, l, 11, bold); y -= 15; }); y -= 7; };
+  para(m.intro); para(m.p1);
+  const LW = 165;
+  m.kv.forEach(([k, v]) => {
+    const lines = wrap(v || "—", 11, k === "Titre du stage", W - LW - 14);
+    need(lines.length * 15 + 4);
+    pdf.rect(ML, y - (lines.length - 1) * 15 - 3, 3, (lines.length - 1) * 15 + 13, ORANGE);
+    pdf.text(ML + 12, y, k + " :", 10.5, true, NAVY);
+    lines.forEach(l => { pdf.text(ML + LW, y, l, 11, k === "Titre du stage"); y -= 15; });
+    y -= 4;
+  });
+  y -= 6; para(m.p2); para(m.p3, true); para(m.p4);
+  need(90); y -= 10;
+  m.sign.forEach((l, i) => { pdf.text(PW - MR - 210, y, l, 11, i === 1, i === 1 ? NAVY : [27, 36, 48]); y -= 16; });
+  pdf.text(PW - MR - 210, y - 4, "(Signature et cachet)", 9, false, GREY);
+  pdf.line(ML, 50, PW - MR, 50, 0.6, [200, 205, 212]);
+  pdf.center(38, m.pied, 8.5, false, GREY);
+}
+function letterPdf(list){
+  const pdf = new Pdf(); list.forEach(p => drawLetter(pdf, letterModel(p)));
+  return new Blob([pdf.bytes()], { type: "application/pdf" });
+}
+
+/* ---------- Version HTML : Word (.doc) et impression ---------- */
+function letterHTML(m){
+  return `<div class="lettre">
+  <div class="ent">${m.entete.map((l, i) => i === m.entete.length - 1 ? `<b>${esc(l)}</b>` : esc(l)).join("<br>")}</div>
+  <table class="hd" width="100%"><tr><td style="color:#5d6876">${esc(m.ref)}</td><td style="text-align:right">${esc(m.lieuDate)}</td></tr></table>
+  <p class="dest">${m.dest.map((l, i) => i === 0 ? `<b>${esc(l)}</b>` : esc(l)).join("<br>")}</p>
+  <h1>${esc(m.titre)}</h1>
+  <p><b>${esc(m.objet)}</b></p>
+  <p>${esc(m.intro)}</p><p>${esc(m.p1)}</p>
+  <table class="kv">${m.kv.map(([k, v]) => `<tr><th>${esc(k)} :</th><td>${k === "Titre du stage" ? `<b>${esc(v)}</b>` : esc(v || "—")}</td></tr>`).join("")}</table>
+  <p>${esc(m.p2)}</p><p><b>${esc(m.p3)}</b></p><p>${esc(m.p4)}</p>
+  <p class="sign">${esc(m.sign[0])}<br><b>${esc(m.sign[1])}</b><br><br><span style="color:#5d6876;font-size:9pt">(Signature et cachet)</span></p>
+  <p class="pied">${esc(m.pied)}</p></div>`;
+}
+const LETTER_CSS = `body{font-family:Arial,Helvetica,sans-serif;font-size:11pt;color:#1b2430;line-height:1.4}
+  .ent{text-align:center;color:#0f2a44;font-size:10pt;border-bottom:2.5pt solid #e8772e;padding-bottom:6pt;margin-bottom:12pt}
+  .hd td{font-size:10pt;padding:0}
+  .dest{margin:16pt 0 16pt 52%;font-size:10.5pt}
+  h1{text-align:center;color:#0f2a44;font-size:15pt;letter-spacing:.5pt;margin:10pt 0 12pt;text-decoration:underline;text-decoration-color:#e8772e}
+  p{margin:0 0 8pt;text-align:justify}
+  .kv{border-collapse:collapse;margin:4pt 0 10pt;width:100%}
+  .kv th{text-align:left;color:#0f2a44;width:165pt;vertical-align:top;padding:3pt 8pt;border-left:3pt solid #e8772e;font-size:10.5pt}
+  .kv td{padding:3pt 4pt;vertical-align:top}
+  .sign{margin:18pt 0 0 55%;text-align:left}
+  .pied{margin-top:28pt;border-top:.6pt solid #c8cdd4;padding-top:4pt;text-align:center;color:#5d6876;font-size:8.5pt}`;
+function letterWord(list, fileName){
+  const BREAK = `<br clear="all" style="page-break-before:always;mso-special-character:line-break">`;
+  const m = letterModel(list[0]);
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="utf-8"><title>${esc(m.titre)}</title>
+<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->
+<style>@page Section1{size:21cm 29.7cm;margin:1.8cm 2.2cm 1.8cm 2.2cm}div.Section1{page:Section1}${LETTER_CSS}</style></head>
+<body><div class="Section1">${list.map(p => letterHTML(letterModel(p))).join(BREAK)}</div></body></html>`;
+  downloadBlob(new Blob(["\uFEFF" + html], { type: "application/msword" }), (fileName || m.file) + ".doc");
+}
+function letterPrint(list){
+  const fr = document.createElement("iframe");
+  fr.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0";
+  document.body.appendChild(fr);
+  const d = fr.contentDocument;
+  d.open();
+  d.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Lettre d'affectation</title><style>@page{size:A4;margin:18mm 22mm}${LETTER_CSS}
+    .lettre{page-break-after:always}.lettre:last-child{page-break-after:auto}</style></head><body>${list.map(p => letterHTML(letterModel(p))).join("")}</body></html>`);
+  d.close();
+  setTimeout(() => { fr.contentWindow.focus(); fr.contentWindow.print(); setTimeout(() => fr.remove(), 2000); }, 300);
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-lpdf],[data-lword],[data-lprint]"); if(!t) return;
+  const p = state.projets.find(x => x.id === (t.dataset.lpdf || t.dataset.lword || t.dataset.lprint)); if(!p) return;
+  if(t.dataset.lpdf) downloadBlob(letterPdf([p]), letterModel(p).file + ".pdf");
+  if(t.dataset.lword) letterWord([p]);
+  if(t.dataset.lprint) letterPrint([p]);
+});
+const lettersName = () => `Lettres_affectation_SFE_GC_${PROMO}${recapSel.size ? "_selection" : ""}`;
+function withLetters(fn){
+  const L = letterTargets(); if(!L.length){ toast("Aucune affectation enregistrée.", true); return; }
+  fn(L); toast(`${L.length} lettre(s) réunie(s) dans un seul fichier.`);
+}
+$("#allLettersBtn").addEventListener("click", () => withLetters(L => downloadBlob(letterPdf(L), lettersName() + ".pdf")));
+$("#allWordBtn").addEventListener("click", () => withLetters(L => letterWord(L, lettersName())));
+$("#allPrintBtn").addEventListener("click", () => withLetters(L => letterPrint(L)));
+$("#previewLetterBtn").addEventListener("click", () => {
+  const p = recapRows()[0] || state.projets[0];
+  const demo = p || { id: "X", mode: "Binôme", titre: "Exemple : étude structurale d'un bâtiment R+4", e1_nom: "Nom Prénom 1", e2_nom: "Nom Prénom 2",
+    organisme: "Organisme d'accueil", adresse: "Adresse", enc_pro_nom: "Encadrant professionnel", enc_pro_tel: "", types: TYPES[0] };
+  const doc = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><style>body{margin:24px}${LETTER_CSS}</style></head><body>${letterHTML(letterModel(demo))}</body></html>`;
+  openModal(`<h3>Aperçu de la lettre d'affectation</h3><iframe srcdoc="${esc(doc)}" style="width:100%;height:68vh;border:1px solid var(--line);border-radius:10px;background:#fff"></iframe>`);
+});
+$$("[data-refresh]").forEach(b => b.addEventListener("click", loadAll));
+
+/* Actions des tableaux : PDF, modifier, supprimer */
+document.addEventListener("click", async e => {
+  const t = e.target.closest("[data-pdf],[data-editp],[data-delp],[data-edite],[data-dele]"); if(!t) return;
+  if(t.dataset.pdf){
+    busy(t, true, "…");
+    try{ const r = await api("getPdf", { code: session.code, id: t.dataset.pdf }); downloadBlob(b64ToBlob(r.data, "application/pdf"), r.name); }
+    catch(ex){ toast(ex.message, true); } finally{ busy(t, false); }
+  }
+  if(t.dataset.editp){
+    const p = state.projets.find(x => x.id === t.dataset.editp); if(!p) return;
+    openModal(`<h2>✎ Modifier le projet</h2><p class="muted">Saisi le ${esc(fmtDate(p.date_saisie))} · N° ${esc(p.id)}</p><form id="mForm" novalidate>${projetFormHTML("mp", p, { edit: true,
+      students: state.listeEtudiants.map(s => ({ ...s, pris: state.projets.some(q => q.id !== p.id && (q.e1_id === s.id || q.e2_id === s.id)) })) })}</form>`);
+    const form = $("#mForm"); bindProjetForm(form);
+    form.addEventListener("submit", async ev => {
+      ev.preventDefault(); const btn = $('button[type=submit]', form); let pl;
+      try{ pl = await collectProjet(form, !p.pdf_id); }catch(ex){ if(ex) fail(form, ex.message); return; }
+      busy(btn, true);
+      try{ await api("updateProjet", { code: session.code, id: p.id, ...pl }); closeModal(); toast("✔ Projet mis à jour."); loadAll(); }
+      catch(ex){ fail(form, ex.message); } finally{ busy(btn, false); }
+    });
+  }
+  if(t.dataset.edite){
+    const en = state.enseignants.find(x => x.id === t.dataset.edite); if(!en) return;
+    openModal(`<h2>✎ Modifier l'enseignant</h2><p class="muted">Saisi le ${esc(fmtDate(en.date_saisie))}</p><form id="mForm" novalidate>${enseignantFormHTML("me", en, { edit: true })}</form>`);
+    const form = $("#mForm");
+    form.addEventListener("submit", async ev => {
+      ev.preventDefault(); const btn = $('button[type=submit]', form); let data;
+      try{ data = collectEns(form); }catch(ex){ if(ex) fail(form, ex.message); return; }
+      busy(btn, true);
+      try{ await api("updateEnseignant", { code: session.code, id: en.id, data }); closeModal(); toast("✔ Enseignant mis à jour."); loadAll(); }
+      catch(ex){ fail(form, ex.message); } finally{ busy(btn, false); }
+    });
+  }
+  if(t.dataset.delp){
+    const p = state.projets.find(x => x.id === t.dataset.delp); if(!p) return;
+    if(!(await confirmBox(`Supprimer définitivement le projet « ${p.titre} » (${etudiants(p)}) et sa demande de stage PDF ?`, "Supprimer"))) return;
+    try{ await api("deleteProjet", { code: session.code, id: p.id }); toast("Projet supprimé."); loadAll(); }catch(ex){ toast(ex.message, true); }
+  }
+  if(t.dataset.dele){
+    const en = state.enseignants.find(x => x.id === t.dataset.dele); if(!en) return;
+    if(!(await confirmBox(`Supprimer l'enseignant « ${en.nom} » ? Les projets qui lui sont affectés redeviendront non affectés.`, "Supprimer"))) return;
+    try{ await api("deleteEnseignant", { code: session.code, id: en.id }); toast("Enseignant supprimé."); loadAll(); }catch(ex){ toast(ex.message, true); }
+  }
+});
+
+/* Exports CSV (compatibles Excel) & impression */
+function csv(name, headers, rows){
+  const cell = v => { const s = String(v ?? ""); return /[;"\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const txt = "﻿" + [headers, ...rows].map(r => r.map(cell).join(";")).join("\r\n");
+  downloadBlob(new Blob([txt], { type: "text/csv;charset=utf-8" }), name);
+}
+$("#refreshBtn").addEventListener("click", loadAll);
+$("#csvProjetsBtn").addEventListener("click", () => csv(`SFE_GC_ISET_RADES_projets_${PROMO}.csv`,
+  ["N°","Date de saisie","Titre","Mode","Étudiant 1","Tél. étudiant 1","Email étudiant 1","Étudiant 2","Tél. étudiant 2","Email étudiant 2","Organisme d'accueil","Adresse","Encadrant professionnel","Tél. encadrant pro.","Types de projet","Encadrant académique","Demande PDF"],
+  state.projets.slice().reverse().map((p, i) => [i + 1, fmtDate(p.date_saisie), p.titre, p.mode, p.e1_nom, p.e1_tel, p.e1_email,
+    p.mode === "Monôme" ? "" : p.e2_nom, p.mode === "Monôme" ? "" : p.e2_tel, p.mode === "Monôme" ? "" : p.e2_email,
+    p.organisme, p.adresse, p.enc_pro_nom, p.enc_pro_tel, splitTypes(p.types).join(", "), ensById(p.encadrant_id)?.nom || "", p.pdf_nom || ""])));
+$("#csvEnsBtn").addEventListener("click", () => csv(`SFE_GC_ISET_RADES_enseignants_${PROMO}.csv`,
+  ["Date de saisie","Nom et prénom","Téléphone","Email","Types de projet à encadrer","Nombre de projets affectés"],
+  state.enseignants.map(e => [fmtDate(e.date_saisie), e.nom, e.tel, e.email, splitTypes(e.types).join(", "), state.projets.filter(p => p.encadrant_id === e.id).length])));
+$("#csvRecapBtn").addEventListener("click", () => csv(`SFE_GC_ISET_RADES_affectations_${PROMO}.csv`,
+  ["N°","Titre du projet","Étudiant 1","Étudiant 2","Encadrant académique","Encadrant professionnel","Organisme d'accueil"],
+  recapRows().map((p, i) => [i + 1, p.titre, p.e1_nom, p.mode === "Monôme" ? "" : p.e2_nom, ensById(p.encadrant_id).nom, p.enc_pro_nom, p.organisme])));
+$("#printRecapBtn").addEventListener("click", () => {
+  document.body.classList.add("print-recap"); window.print();
+  setTimeout(() => document.body.classList.remove("print-recap"), 500);
+});
+
+/* ------------------------------ Admin : registre des visiteurs ------------ */
+const visState = { list: [] };
+async function loadVisiteurs(){
+  const btn = $("#visRefreshBtn"); busy(btn, true, "Chargement…");
+  try{
+    const r = await api("listVisiteurs", { code: session.admin });
+    visState.list = (r.visiteurs || []).sort((a, b) => String(b.date_derniere).localeCompare(String(a.date_derniere)));
+    renderVisiteurs();
+  }catch(ex){
+    toast(ex.message, true);
+    if(/Code d'accès/.test(ex.message)){ session.admin = null; store("sfe_admin"); refreshChrome(); }
+  }finally{ busy(btn, false); }
+}
+function renderVisiteurs(){
+  const L = visState.list, by = p => L.filter(v => v.profil === p).length;
+  $("#vTotal").textContent = L.length; $("#vEtu").textContent = by("Étudiant");
+  $("#vEns").textContent = by("Enseignant"); $("#vAutre").textContent = by("Autre");
+  $("#visVisites").textContent = "Total des accès : " + L.reduce((s, v) => s + (+v.nb_visites || 0), 0);
+  const q = $("#visSearch").value.trim().toLowerCase(), pf = $("#visProfil").value;
+  const rows = L.filter(v => (!pf || v.profil === pf) && (!q || [v.nom, v.prenom, v.email].join(" ").toLowerCase().includes(q)));
+  $("#tblVis").innerHTML = `<thead><tr><th>N°</th><th>Nom</th><th>Prénom</th><th>Email</th><th>Profil</th><th>Première visite</th><th>Dernière visite</th><th>Nombre d'accès</th><th></th></tr></thead><tbody>
+    ${rows.length ? rows.map((v, i) => `<tr>
+      <td>${i + 1}</td><td><b>${esc(v.nom)}</b></td><td>${esc(v.prenom)}</td><td>${esc(v.email)}</td>
+      <td><span class="pill">${esc(v.profil)}</span></td>
+      <td class="nowrap">${esc(fmtDate(v.date_premiere))}</td><td class="nowrap">${esc(fmtDate(v.date_derniere))}</td>
+      <td>${esc(v.nb_visites)}</td>
+      <td><button class="btn danger sm" data-delv="${esc(v.id)}" title="Supprimer ce visiteur">🗑</button></td></tr>`).join("")
+    : `<tr><td colspan="9" class="empty">${L.length ? "Aucun visiteur ne correspond au filtre." : "Aucun visiteur enregistré pour le moment."}</td></tr>`}</tbody>`;
+}
+$("#visSearch").addEventListener("input", renderVisiteurs);
+$("#visProfil").addEventListener("change", renderVisiteurs);
+$("#visRefreshBtn").addEventListener("click", loadVisiteurs);
+$("#visCsvBtn").addEventListener("click", () => csv(`SFE_GC_ISET_RADES_visiteurs_${PROMO}.csv`,
+  ["Nom","Prénom","Email","Profil","Première visite","Dernière visite","Nombre d'accès"],
+  visState.list.map(v => [v.nom, v.prenom, v.email, v.profil, fmtDate(v.date_premiere), fmtDate(v.date_derniere), v.nb_visites])));
+$("#tblVis").addEventListener("click", async e => {
+  const b = e.target.closest("[data-delv]"); if(!b) return;
+  const v = visState.list.find(x => x.id === b.dataset.delv); if(!v) return;
+  if(!(await confirmBox(`Supprimer le visiteur « ${v.nom} ${v.prenom} » du registre ?`, "Supprimer"))) return;
+  try{ await api("deleteVisiteur", { code: session.admin, id: v.id }); toast("Visiteur supprimé."); loadVisiteurs(); }
+  catch(ex){ toast(ex.message, true); }
+});
+
+/* ------------------------------ Identification obligatoire à l'entrée ----- */
+function lsGet(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function initVisitorGate(){
+  const bg = $("#visitorBg"), form = $("#visitorForm");
+  if(load("sfe_in")){ bg.hidden = true; return; }
+  const prev = lsGet("sfe_visitor");
+  if(prev){
+    $("#v_nom").value = prev.nom || ""; $("#v_prenom").value = prev.prenom || ""; $("#v_email").value = prev.email || "";
+    const r = $(`[name="profil"][value="${prev.profil}"]`, form); if(r) r.checked = true;
+  }
+  bg.hidden = false; document.body.style.overflow = "hidden";
+  setTimeout(() => (prev ? $("button[type=submit]", form) : $("#v_nom")).focus(), 50);
+}
+/* Accès administrateur direct : mot de passe seul, sans identification visiteur */
+async function adminDirect(){
+  const inp = $("#adminDirectPwd"), btn = $("#adminDirectBtn"), err = $("#adminDirectErr");
+  err.classList.remove("on");
+  if(!inp.value.trim()){ inp.focus(); return; }
+  busy(btn, true, "…");
+  try{
+    const r = await api("login", { role: "admin", code: inp.value });
+    if(!r.valid) throw new Error("Mot de passe administrateur incorrect.");
+    session.admin = inp.value.trim(); store("sfe_admin", session.admin); store("sfe_in", "1");
+    inp.value = ""; $("#visitorBg").hidden = true; document.body.style.overflow = "";
+    refreshChrome(); showTab("admin"); toast("Bienvenue dans l'espace d'administration.");
+  }catch(ex){ err.textContent = ex.message; err.classList.add("on"); }
+  finally{ busy(btn, false); }
+}
+$("#adminDirectBtn").addEventListener("click", adminDirect);
+$("#adminDirectPwd").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); adminDirect(); } });
+
+$("#visitorForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const form = e.currentTarget, btn = $("button[type=submit]", form), err = $(".err-box", form);
+  err.classList.remove("on");
+  const fields = $$("input[required]", form); fields.forEach(f => f.value = f.value.trim());
+  const bad = fields.find(f => !f.checkValidity()); if(bad){ bad.reportValidity(); bad.focus(); return; }
+  const data = { nom: $("#v_nom").value, prenom: $("#v_prenom").value, email: $("#v_email").value.toLowerCase(),
+    profil: $('[name="profil"]:checked', form).value };
+  busy(btn, true, "Connexion…");
+  try{
+    await api("visit", { data });
+    lsSet("sfe_visitor", data); store("sfe_in", "1");
+    $("#visitorBg").hidden = true; document.body.style.overflow = "";
+    toast(`Bienvenue ${data.prenom} !`);
+  }catch(ex){ err.textContent = ex.message; err.classList.add("on"); }
+  finally{ busy(btn, false); }
+});
+
+/* ------------------------------ Démarrage -------------------------------- */
+$$(".promo").forEach(s => s.textContent = PROMO);
+$("#demoBanner").hidden = !!API_URL;
+refreshChrome();
+showTab(location.hash.slice(1) || "accueil");
+initVisitorGate();
+</script>
+</body>
+</html>
