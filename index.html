@@ -236,8 +236,7 @@ tr.group td{background:#fdf0e6;color:#8a4210;font-weight:700;font-family:Archivo
 </header>
 
 <div class="demo" id="demoBanner" hidden>
-  <div class="wrap">⚠️ <b>Mode démonstration</b> : la plateforme n'est pas encore reliée au serveur (API_URL vide). Les données restent dans ce navigateur.
-  Accès de test : étudiants CIN <code>10000001</code> à <code>10000006</code> · enseignants CIN <code>20000001</code> à <code>20000003</code> · comité <code>COMITE-SFE-2627</code> · admin <code>ADMIN-SFE-2627</code></div>
+  <div class="wrap">⚠️ <b>Mode démonstration</b> (visible par l'administrateur uniquement) : la plateforme n'est pas encore reliée au serveur. Les données restent dans ce navigateur.</div>
 </div>
 
 <main>
@@ -540,6 +539,27 @@ tr.group td{background:#fdf0e6;color:#8a4210;font-weight:700;font-family:Archivo
   <div id="area-admin" hidden>
     <div class="card">
       <div class="card-h">
+        <h2>🔐 Contrôle d'accès à la plateforme</h2>
+        <span class="pill" id="accState">—</span>
+      </div>
+      <p class="note">Fermez la plateforme pour <b>tous les visiteurs</b> (étudiants, enseignants, comité et nouveaux visiteurs), ou bloquez un visiteur précis dans le registre ci-dessous (bouton « Bloquer »). L'administrateur garde toujours l'accès.</p>
+      <div class="grid g2">
+        <div>
+          <label class="switch" style="font-weight:700;margin-bottom:12px"><input type="checkbox" id="accOpen"> Plateforme ouverte aux visiteurs</label>
+          <p class="muted" style="margin:0;font-size:14.5px">Visiteurs bloqués individuellement : <b id="accNbBloq">0</b></p>
+        </div>
+        <div class="field"><label for="accMsg">Message affiché quand la plateforme est fermée</label>
+          <textarea id="accMsg" rows="2" maxlength="300" placeholder="La plateforme est momentanément fermée. Merci de réessayer plus tard."></textarea></div>
+      </div>
+      <div class="toolbar">
+        <button class="btn accent sm" id="accSaveBtn">💾 Enregistrer l'état d'accès</button>
+        <button class="btn ghost sm" id="accUnblockAllBtn">✔ Débloquer tous les visiteurs</button>
+        <button class="btn danger sm" id="accBlockAllBtn">⛔ Bloquer tous les visiteurs enregistrés</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">
         <h2>👥 Registre des visiteurs de la plateforme</h2>
         <div class="toolbar">
           <button class="btn ghost sm" id="visRefreshBtn">⟳ Actualiser</button>
@@ -553,7 +573,7 @@ tr.group td{background:#fdf0e6;color:#8a4210;font-weight:700;font-family:Archivo
         <div class="kpi"><b id="vAutre">0</b><span>Autres visiteurs</span></div>
       </div>
       <div class="toolbar" style="margin-bottom:12px">
-        <select id="visProfil" style="width:auto"><option value="">Tous les profils</option><option>Étudiant</option><option>Enseignant</option><option>Autre</option></select>
+        <select id="visProfil" style="width:auto"><option value="">Tous les profils</option><option>Étudiant</option><option>Enseignant</option><option>Autre</option><option value="__bloques">⛔ Visiteurs bloqués</option></select>
         <input type="search" id="visSearch" placeholder="Rechercher (nom, prénom, email…)">
         <span class="muted" id="visVisites"></span>
       </div>
@@ -608,6 +628,18 @@ tr.group td{background:#fdf0e6;color:#8a4210;font-weight:700;font-family:Archivo
    CONFIGURATION — collez ici l'URL de l'application Web Apps Script
    (Déployer > Gérer les déploiements > URL se terminant par /exec)
    Laissez vide pour tester en mode démonstration.
+
+   CONTRÔLE D'ACCÈS — le script serveur doit gérer les actions suivantes :
+   · chaque requête reçoit en plus « visitor » (email du visiteur) et « admin »
+     (mot de passe admin de la session, sinon vide) ;
+   · si la plateforme est fermée, ou si le visiteur est bloqué, et que la requête
+     ne vient pas de l'admin : répondre { ok:false, error:"⛔ <message>" } ;
+   · checkAcces            → { ok, autorise, message }  (public)
+   · getAcces              → { ok, acces:{ ouvert:"1"|"", message } }  (admin)
+   · setAcces {ouvert,message}            → { ok, acces }  (admin)
+   · setVisiteurAcces {id, bloque:"1"|""} → { ok }  (admin)
+   · setTousVisiteursAcces {bloque}       → { ok, n }  (admin)
+   · listVisiteurs renvoie aussi la colonne « bloque ».
    =========================================================================== */
 const API_URL = "";
 const PROMO = "2026-2027";
@@ -677,20 +709,46 @@ function busy(btn, on, label){
 
 /* ------------------------------ Accès serveur ---------------------------- */
 async function api(action, payload = {}){
-  if(!API_URL) return demoApi(action, JSON.parse(JSON.stringify(payload)));
-  let res;
+  const vis = lsGet("sfe_visitor");
+  const body = { ...payload, visitor: vis && vis.email ? vis.email : "", admin: session.admin || "" };
   try{
-    res = await fetch(API_URL, { method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"},
-      body: JSON.stringify({ action, ...payload }) });
-  }catch(e){ throw new Error("Connexion au serveur impossible. Vérifiez votre connexion Internet."); }
-  let j;
-  try{ j = await res.json(); }catch(e){ throw new Error("Réponse du serveur illisible."); }
-  if(!j.ok) throw new Error(j.error || "Erreur serveur.");
-  return j;
+    if(!API_URL) return await demoApi(action, JSON.parse(JSON.stringify(body)));
+    let res;
+    try{
+      res = await fetch(API_URL, { method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"},
+        body: JSON.stringify({ action, ...body }) });
+    }catch(e){ throw new Error("Connexion au serveur impossible. Vérifiez votre connexion Internet."); }
+    let j;
+    try{ j = await res.json(); }catch(e){ throw new Error("Réponse du serveur illisible."); }
+    if(!j.ok) throw new Error(j.error || "Erreur serveur.");
+    return j;
+  }catch(ex){
+    if(ex && /^⛔/.test(ex.message)) lockOut(ex.message);
+    throw ex;
+  }
+}
+
+/* Accès refusé (plateforme fermée ou visiteur bloqué) : retour à l'écran d'identification */
+function lockOut(msg){
+  if(session.admin) return;
+  session.role = null; session.code = null; session.who = "";
+  store("sfe_in"); store("sfe_role"); store("sfe_code");
+  refreshChrome();
+  const err = $(".err-box", $("#visitorForm"));
+  err.textContent = String(msg).replace(/^⛔\s*/, "⛔ "); err.classList.add("on");
+  $("#visitorBg").hidden = false; document.body.style.overflow = "hidden";
 }
 
 /* ---------- Mode démonstration (données locales, même logique que le serveur) ---------- */
-const DEMO_CODES = { etudiant: "ETU-GC-2627", enseignant: "ENS-GC-2627", comite: "COMITE-SFE-2627", admin: "ADMIN-SFE-2627" };
+/* Mots de passe du mode démonstration : seule leur empreinte est stockée (pas de mot de passe en clair dans la page). */
+function hcode(s){ s = String(s ?? "").trim(); let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for(let i = 0; i < s.length; i++){ const ch = s.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36); }
+const DEMO_HASH = { comite: "1iweu1xkemo", admin: "suxhfxb3x4" };
+const MSG_FERME = "La plateforme est momentanément fermée par l'administrateur. Merci de réessayer plus tard.";
+const MSG_BLOQUE = "Votre accès à la plateforme a été désactivé par l'administrateur. Contactez le Comité des SFE.";
 const DEFAULT_CFG = {
   entete: "République Tunisienne\nMinistère de l'Enseignement Supérieur et de la Recherche Scientifique\nISETR — Département Génie Civil",
   ville: "Radès", periode_debut: "01 janvier 2026", periode_fin: "30 avril 2026",
@@ -725,10 +783,31 @@ async function demoApi(a, r){
   const has = (role, code) => {
     if(!code) return false;
     if(role === "etudiant" || role === "enseignant") return !!findCin(role, code);
-    return DEMO_CODES[role] === String(code).trim();
+    return !!DEMO_HASH[role] && DEMO_HASH[role] === hcode(code);
   };
   const need = roles => { if(!roles.some(x => has(x, r.code))) throw new Error("Code d'accès invalide ou expiré. Reconnectez-vous."); };
   const inProj = (p, sid) => p.e1_id === sid || p.e2_id === sid;
+
+  /* ---- Contrôle d'accès des visiteurs ---- */
+  const acc = db.acces || (db.acces = { ouvert: "1", message: "" });
+  const isAdm = has("admin", r.admin) || (a === "login" && r.role === "admin");
+  const refus = () => {
+    if(isAdm) return "";
+    if(acc.ouvert !== "1") return acc.message || MSG_FERME;
+    const em = String(r.visitor || (a === "visit" && r.data ? r.data.email : "") || "").toLowerCase().trim();
+    const v = em && db.visiteurs.find(x => x.email === em);
+    return v && v.bloque === "1" ? MSG_BLOQUE : "";
+  };
+  if(a === "checkAcces"){ const m = refus(); return { ok: true, autorise: !m, message: m }; }
+  { const m = refus(); if(m) throw new Error("⛔ " + m); }
+  if(["getAcces", "setAcces", "setVisiteurAcces", "setTousVisiteursAcces"].includes(a)){
+    need(["admin"]);
+    if(a === "getAcces") return { ok: true, acces: acc };
+    if(a === "setAcces"){ acc.ouvert = r.ouvert ? "1" : ""; acc.message = String(r.message || "").trim(); demoSave(db); return { ok: true, acces: acc }; }
+    if(a === "setVisiteurAcces"){ const v = db.visiteurs.find(x => x.id === r.id); if(!v) throw new Error("Visiteur introuvable.");
+      v.bloque = r.bloque ? "1" : ""; demoSave(db); return { ok: true }; }
+    db.visiteurs.forEach(v => v.bloque = r.bloque ? "1" : ""); demoSave(db); return { ok: true, n: db.visiteurs.length };
+  }
   if(a === "stats"){
     const P = db.projets, parType = {}; TYPES.forEach(t => parType[t] = 0);
     P.forEach(p => splitTypes(p.types).forEach(t => { if(t in parType) parType[t]++; }));
@@ -886,6 +965,7 @@ function refreshChrome(){
   $("#session").classList.toggle("on", parts.length > 0);
   if(session.who && (session.role === "etudiant" || session.role === "enseignant")) parts.splice(1, 0, session.who);
   $("#sessionLbl").textContent = parts.length ? "Connecté : " + parts.join(" · ") : "";
+  $("#demoBanner").hidden = !!API_URL || !session.admin;
   ["etudiant", "enseignant", "comite", "affectation", "admin"].forEach(r => {
     const ok = canEnter(r);
     $("#gate-" + r).hidden = ok;
@@ -1795,13 +1875,16 @@ $("#printRecapBtn").addEventListener("click", () => {
 });
 
 /* ------------------------------ Admin : registre des visiteurs ------------ */
-const visState = { list: [] };
+const visState = { list: [], acces: null };
 async function loadVisiteurs(){
   const btn = $("#visRefreshBtn"); busy(btn, true, "Chargement…");
   try{
     const r = await api("listVisiteurs", { code: session.admin });
     visState.list = (r.visiteurs || []).sort((a, b) => String(b.date_derniere).localeCompare(String(a.date_derniere)));
     renderVisiteurs();
+    try{ visState.acces = (await api("getAcces", { code: session.admin })).acces; }
+    catch(e){ visState.acces = null; toast("Contrôle d'accès indisponible : mettez à jour le script serveur.", true); }
+    renderAcces();
   }catch(ex){
     toast(ex.message, true);
     if(/Code d'accès/.test(ex.message)){ session.admin = null; store("sfe_admin"); refreshChrome(); }
@@ -1813,23 +1896,65 @@ function renderVisiteurs(){
   $("#vEns").textContent = by("Enseignant"); $("#vAutre").textContent = by("Autre");
   $("#visVisites").textContent = "Total des accès : " + L.reduce((s, v) => s + (+v.nb_visites || 0), 0);
   const q = $("#visSearch").value.trim().toLowerCase(), pf = $("#visProfil").value;
-  const rows = L.filter(v => (!pf || v.profil === pf) && (!q || [v.nom, v.prenom, v.email].join(" ").toLowerCase().includes(q)));
-  $("#tblVis").innerHTML = `<thead><tr><th>N°</th><th>Nom</th><th>Prénom</th><th>Email</th><th>Profil</th><th>Première visite</th><th>Dernière visite</th><th>Nombre d'accès</th><th></th></tr></thead><tbody>
+  const bloq = v => v.bloque === "1" || v.bloque === true;
+  const rows = L.filter(v => (!pf || (pf === "__bloques" ? bloq(v) : v.profil === pf)) && (!q || [v.nom, v.prenom, v.email].join(" ").toLowerCase().includes(q)));
+  $("#accNbBloq").textContent = L.filter(bloq).length;
+  $("#tblVis").innerHTML = `<thead><tr><th>N°</th><th>Nom</th><th>Prénom</th><th>Email</th><th>Profil</th><th>Première visite</th><th>Dernière visite</th><th>Nombre d'accès</th><th>Accès</th><th></th></tr></thead><tbody>
     ${rows.length ? rows.map((v, i) => `<tr>
       <td>${i + 1}</td><td><b>${esc(v.nom)}</b></td><td>${esc(v.prenom)}</td><td>${esc(v.email)}</td>
       <td><span class="pill">${esc(v.profil)}</span></td>
       <td class="nowrap">${esc(fmtDate(v.date_premiere))}</td><td class="nowrap">${esc(fmtDate(v.date_derniere))}</td>
       <td>${esc(v.nb_visites)}</td>
+      <td class="nowrap">${bloq(v) ? '<span class="no-badge" style="color:var(--err)">⛔ Bloqué</span>' : '<span class="ok-badge">✔ Autorisé</span>'}<br>
+        <button class="btn ${bloq(v) ? "ghost" : "danger"} sm" style="margin-top:4px" data-accv="${esc(v.id)}" data-bloque="${bloq(v) ? "" : "1"}">${bloq(v) ? "✔ Débloquer" : "⛔ Bloquer"}</button></td>
       <td><button class="btn danger sm" data-delv="${esc(v.id)}" title="Supprimer ce visiteur">🗑</button></td></tr>`).join("")
-    : `<tr><td colspan="9" class="empty">${L.length ? "Aucun visiteur ne correspond au filtre." : "Aucun visiteur enregistré pour le moment."}</td></tr>`}</tbody>`;
+    : `<tr><td colspan="10" class="empty">${L.length ? "Aucun visiteur ne correspond au filtre." : "Aucun visiteur enregistré pour le moment."}</td></tr>`}</tbody>`;
 }
+
+/* ---------- Contrôle d'accès ---------- */
+function renderAcces(){
+  const a = visState.acces, ok = !a || a.ouvert === "1" || a.ouvert === true;
+  $("#accOpen").checked = ok; $("#accOpen").disabled = !a;
+  $("#accMsg").value = a ? a.message || "" : "";
+  const st = $("#accState");
+  st.textContent = !a ? "Indisponible" : ok ? "✔ Plateforme ouverte" : "⛔ Plateforme fermée";
+  st.style.background = !a ? "" : ok ? "var(--ok-bg)" : "var(--err-bg)";
+  st.style.color = !a ? "" : ok ? "var(--ok)" : "var(--err)";
+}
+$("#accSaveBtn").addEventListener("click", async () => {
+  const ouvert = $("#accOpen").checked;
+  if(!ouvert && !(await confirmBox("Fermer la plateforme pour tous les visiteurs ? Seul l'administrateur pourra encore y accéder.", "Fermer la plateforme"))) return;
+  const btn = $("#accSaveBtn"); busy(btn, true);
+  try{
+    visState.acces = (await api("setAcces", { code: session.admin, ouvert: ouvert ? "1" : "", message: $("#accMsg").value.trim() })).acces;
+    renderAcces(); toast(ouvert ? "✔ Plateforme ouverte aux visiteurs." : "⛔ Plateforme fermée à tous les visiteurs.");
+  }catch(ex){ toast(ex.message, true); } finally{ busy(btn, false); }
+});
+async function setTous(bloque){
+  if(!(await confirmBox(bloque ? "Bloquer tous les visiteurs déjà enregistrés ? (Les nouveaux visiteurs pourront encore s'identifier : pour tout fermer, décochez « Plateforme ouverte ».)"
+    : "Débloquer tous les visiteurs bloqués ?", bloque ? "Tout bloquer" : "Tout débloquer"))) return;
+  try{ await api("setTousVisiteursAcces", { code: session.admin, bloque: bloque ? "1" : "" }); toast(bloque ? "⛔ Tous les visiteurs sont bloqués." : "✔ Tous les visiteurs sont débloqués."); loadVisiteurs(); }
+  catch(ex){ toast(ex.message, true); }
+}
+$("#accBlockAllBtn").addEventListener("click", () => setTous(true));
+$("#accUnblockAllBtn").addEventListener("click", () => setTous(false));
 $("#visSearch").addEventListener("input", renderVisiteurs);
 $("#visProfil").addEventListener("change", renderVisiteurs);
 $("#visRefreshBtn").addEventListener("click", loadVisiteurs);
 $("#visCsvBtn").addEventListener("click", () => csv(`SFE_GC_ISET_RADES_visiteurs_${PROMO}.csv`,
-  ["Nom","Prénom","Email","Profil","Première visite","Dernière visite","Nombre d'accès"],
-  visState.list.map(v => [v.nom, v.prenom, v.email, v.profil, fmtDate(v.date_premiere), fmtDate(v.date_derniere), v.nb_visites])));
+  ["Nom","Prénom","Email","Profil","Première visite","Dernière visite","Nombre d'accès","Accès"],
+  visState.list.map(v => [v.nom, v.prenom, v.email, v.profil, fmtDate(v.date_premiere), fmtDate(v.date_derniere), v.nb_visites, v.bloque === "1" ? "Bloqué" : "Autorisé"])));
 $("#tblVis").addEventListener("click", async e => {
+  const ac = e.target.closest("[data-accv]");
+  if(ac){
+    const v = visState.list.find(x => x.id === ac.dataset.accv); if(!v) return;
+    const bloque = ac.dataset.bloque === "1";
+    if(bloque && !(await confirmBox(`Bloquer l'accès de « ${v.nom} ${v.prenom} » (${v.email}) à la plateforme ?`, "Bloquer"))) return;
+    try{ await api("setVisiteurAcces", { code: session.admin, id: v.id, bloque: bloque ? "1" : "" });
+      toast(bloque ? `⛔ ${v.prenom} ${v.nom} est bloqué(e).` : `✔ ${v.prenom} ${v.nom} est débloqué(e).`); loadVisiteurs(); }
+    catch(ex){ toast(ex.message, true); }
+    return;
+  }
   const b = e.target.closest("[data-delv]"); if(!b) return;
   const v = visState.list.find(x => x.id === b.dataset.delv); if(!v) return;
   if(!(await confirmBox(`Supprimer le visiteur « ${v.nom} ${v.prenom} » du registre ?`, "Supprimer"))) return;
@@ -1842,7 +1967,7 @@ function lsGet(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ r
 function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 function initVisitorGate(){
   const bg = $("#visitorBg"), form = $("#visitorForm");
-  if(load("sfe_in")){ bg.hidden = true; return; }
+  if(load("sfe_in")){ bg.hidden = true; recheckAcces(); return; }
   const prev = lsGet("sfe_visitor");
   if(prev){
     $("#v_nom").value = prev.nom || ""; $("#v_prenom").value = prev.prenom || ""; $("#v_email").value = prev.email || "";
@@ -1851,6 +1976,13 @@ function initVisitorGate(){
   bg.hidden = false; document.body.style.overflow = "hidden";
   setTimeout(() => (prev ? $("button[type=submit]", form) : $("#v_nom")).focus(), 50);
 }
+/* Vérifie régulièrement que la plateforme est ouverte et que le visiteur n'est pas bloqué */
+function recheckAcces(){
+  if(session.admin || !load("sfe_in")) return;
+  api("checkAcces", {}).then(r => { if(r && r.autorise === false) lockOut("⛔ " + (r.message || MSG_BLOQUE)); }).catch(() => {});
+}
+setInterval(recheckAcces, 60000);
+
 /* Accès administrateur direct : mot de passe seul, sans identification visiteur */
 async function adminDirect(){
   const inp = $("#adminDirectPwd"), btn = $("#adminDirectBtn"), err = $("#adminDirectErr");
@@ -1889,7 +2021,6 @@ $("#visitorForm").addEventListener("submit", async e => {
 
 /* ------------------------------ Démarrage -------------------------------- */
 $$(".promo").forEach(s => s.textContent = PROMO);
-$("#demoBanner").hidden = !!API_URL;
 refreshChrome();
 showTab(location.hash.slice(1) || "accueil");
 initVisitorGate();
